@@ -1,0 +1,27 @@
+# ── 원문 데이터: 절대 커밋하지 않음 ──
+# 폴더 구조(.gitkeep)만 남기고 data/ 아래 모든 파일을 제외한다.
+data/**/*
+!data/**/
+!data/**/.gitkeep
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# ── 노트북 출력에 원문이 남을 수 있으므로 출력이 포함된 노트북은 올리지 않음 ──
+# (공유할 노트북은 출력을 지운 뒤 *_clean.ipynb 이름으로 저장)
+notebooks/*.ipynb
+!notebooks/*_clean.ipynb
+
+# ── 개인 메모·비밀 정보 ──
+.env
+*.local.md
+
+# ── OS / 편집기 ──
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
