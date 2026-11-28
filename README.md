@@ -25,51 +25,80 @@
 ## 파이프라인
 
 ```
-수집(collect.py) → 정제·마스킹·문장 분리(clean.py) → 단서 추출(extract.py)
-  → 사실/추측 분류(classify.py) → 평가(evaluate.py)
+01 게시판 점검 → 02 수집 → 03 정제·마스킹·문장 분리 → 04 단서 추출
+  → 05 사실/추측 분류 → 06 평가
 ```
 
-각 단계가 끝나면 `logs/pipeline_counts.csv`에 "몇 개가 들어와서 몇 개가 나갔는지"를 기록한다.
+`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(지금은 01, 02까지 있음). `02b_`처럼 글자가 붙은 것은 파일럿 전용 도구다.
+각 단계가 끝나면 `outputs/logs/pipeline_counts.csv`에 "몇 개가 들어와서 몇 개가 나갔는지"를 기록한다.
 테이블과 칼럼 정의는 [데이터 사전](docs/data_dictionary.md)을 본다.
 
 ## 폴더 구조
 
+폴더 이름만 보고 **누가 만든 파일인지** 알 수 있게 나눴다. `outputs/`는 코드가 만들고 사람이 고치지 않으며,
+`docs/`는 사람이 쓴다.
+
 ```
 epp_project/
-├─ README.md
-├─ CLAUDE.md               Claude Code 작업 지침과 현재 상태
+├─ README.md                  프로젝트 소개·실행 방법
 ├─ requirements.txt
-├─ .gitignore              data/ 아래 파일은 커밋하지 않음
-├─ .gitattributes          줄바꿈 통일(Windows CRLF 섞임 방지)
-├─ .gitmessage             커밋 메시지 템플릿
-├─ docs/
-│  ├─ data_dictionary.md   테이블·칼럼 정의
-│  ├─ decisions.md         결정 기록
+├─ CLAUDE.md                  Claude Code 작업 지침과 현재 상태
+├─ .gitignore / .gitattributes / .gitmessage
+│
+├─ src/                       코드
+│  ├─ 01_check_subreddits.py  게시판 상태 점검
+│  ├─ 02_collect.py           수집
+│  ├─ 02b_make_reading_sample.py  파일럿 읽기 샘플(파일럿 전용)
+│  └─ lib/                    공통 모듈(직접 실행하지 않음)
+│     ├─ arctic_api.py        Arctic Shift API 호출
+│     ├─ pipeline_log.py      단계별 행 수 기록
+│     └─ text_preview.py      점검·수집용 미리보기 정규식
+│
+├─ outputs/                   코드가 만든 결과 — 손으로 고치지 않음
+│  ├─ logs/                   행 수 기록, 수집 요청 내역(manifest), 수집 요약
+│  └─ checks/                 게시판 점검 결과
+│
+├─ docs/                      사람이 쓰는 문서
+│  ├─ decisions.md            결정 기록(맨 위에 현재 유효한 결정 요약)
+│  ├─ data_dictionary.md      테이블·칼럼 정의
 │  ├─ collection_protocol.md  수집 절차
-│  ├─ labeling_guide.md    라벨링 기준 (3단계)
-│  └─ eval_plan.md         평가 지표와 목표치 (5단계 전)
-├─ data/                   ⛔ 로컬 전용
-│  ├─ raw/                 API 응답 그대로. 수정 금지
-│  ├─ interim/             정제 중간 결과
-│  └─ processed/           문장·단서·분류(FACT/SPECULATION) 테이블
-├─ labels/                 정답 세트(ID와 위치만, 원문 없음)
-├─ lexicons/               단서 → 레이블 대응 사전(근거 문헌 포함)
-├─ src/                    파이프라인 코드
-├─ logs/
-│  ├─ pipeline_counts.csv  단계별 행 수
-│  └─ iteration_log.md     정규식 개선 로그
-├─ notebooks/              탐색용(출력 포함 노트북은 커밋하지 않음)
-└─ reports/                최종 보고서
+│  ├─ notes/                  작업 기록(정규식 개선 로그, 파일럿 읽기 메모)
+│  └─ report/                 보고서 초안
+│
+└─ data/                      ⛔ GitHub에 올리지 않음
+   ├─ raw/                    API 응답 그대로. 수정 금지
+   ├─ interim/                정제 중간 결과
+   ├─ processed/              문장·단서·분류 테이블
+   └─ snapshot/               제출용 데이터(작성자 정보 제거)
 ```
+
+정답 세트와 단서 사전은 3단계에서 `annotations/`에 추가한다(원문 없이 ID만 저장해 커밋 가능).
 
 ## 실행 환경 준비 (Windows)
 
 ```powershell
 cd epp_project
 python -m venv .venv
-.venv\Scripts\activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
+
+활성화할 때 "스크립트를 실행할 수 없다"는 오류가 나면, 먼저
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass`를 실행한다(현재 창에만 적용).
+
+## 실행 방법
+
+프로젝트 최상위 폴더에서 실행한다.
+
+```powershell
+python src/01_check_subreddits.py                                  # 게시판 상태 점검(원문 저장 안 함)
+python src/02_collect.py --run-id pilot-YYYYMMDD --target 150       # 파일럿 수집
+python src/02b_make_reading_sample.py                              # 파일럿 읽기 샘플(로컬 전용 출력)
+python src/02_collect.py --run-id main-YYYYMMDD --target 900        # 본 수집
+```
+
+- `--run-id`는 `pilot-` 또는 `main-`으로 시작해야 하고, 같은 run_id로 다시 실행하면 거부한다(raw 덮어쓰기 방지).
+- Arctic Shift 서버가 바쁘면 422("Timeout. Maybe slow down a bit")가 나는데, 자동으로 다시 시도한다.
 
 ## 커밋 규칙
 

@@ -28,6 +28,15 @@ CBT 사고 기록(thought record)의 "사실/자동적 사고 분리" 단계를 
   5. 사용자와 Claude의 생각 외에, 결과를 검증하기 위한 장치는 무엇이 있을까?
   6. 명확한 평가 기준이 존재하고 그것과 대조할 수 있나?
 
+## 최종 제출 요건 (D-127, D-128)
+- 필수: 발표자료(PPT/PDF), **바로 실행 가능한 코드**. 선택: 데이터, 실행 동영상.
+- 교수님은 결과를 손으로 편집했는지 판별하고, 흥미로운 주제는 직접 돌려 본다.
+- 그래서: 모든 결과는 코드로만 생성(outputs/ 아래 수동 편집 금지, 사람이 쓰는 건 docs/), 최종 진입점 `python run_all.py`,
+  제출 데이터 스냅샷으로 오프라인 재현 가능하게, 시드 고정·상대 경로·Windows에서 확인.
+- 제출 데이터의 개인정보 처리 방식은 D-129(보류, 추천: author 지운 제출용 스냅샷).
+- 제출 방법(D-131): 코드는 저장소를 잠시 Public으로 바꿔 `submission` 태그 주소로 제출, 데이터는 제출용 스냅샷을
+  따로 압축. 발표자료만 링크 금지(PPT/PDF 파일). Public 전환 전 이력에 원문·작성자 이름 없는지 점검.
+
 ## 절대 규칙
 - `data/raw/`는 수정하지 않는다. 모든 가공은 원본에서 다시 만들 수 있어야 한다.
 - `data/` 아래 원문은 커밋하지 않는다(.gitignore 처리됨). 저장소는 Private.
@@ -35,7 +44,7 @@ CBT 사고 기록(thought record)의 "사실/자동적 사고 분리" 단계를 
 - 정규식은 dev 세트로만 고친다. test 세트는 6단계에서 한 번만 평가한다.
 - 평가 지표·목표치는 5단계 시작 전에 docs/eval_plan.md에 적고 커밋 + `eval-plan-locked` 태그.
 - 원문은 보고서·샘플 출력에 길게 인용하지 않는다. 자해·자살 언급 글은 `flag_selfharm`으로 표시만 하고 내용은 출력하지 않는다.
-- 모든 단계 스크립트는 끝날 때 `src/pipeline_log.py`의 `log_counts()`로 행 수를 기록한다.
+- 모든 단계 스크립트는 끝날 때 `src/lib/pipeline_log.py`의 `log_counts()`로 행 수를 기록한다.
   (수집: 요청 수→받은 수 / 거르기: 들어온 수→남은 수 / 문장 분리처럼 늘어나는 단계: expands=True)
 
 ## 커밋
@@ -51,36 +60,68 @@ CBT 사고 기록(thought record)의 "사실/자동적 사고 분리" 단계를 
   요약, 왜 하는가, 파이프라인)은 README.md·CLAUDE.md에서 이미 갱신함. docs/data_dictionary.md의 ④~⑦
   (clue_type, core_emotion, cue_emotion_map 등)은 옛 주제(EMO_WORD/BODY/SITUATION/NEG/INTENSITY, 6감정)
   기준이라 아직 안 고침 — D-107(제3 레이블), D-108(카운팅 단위) 확정 후 3단계에서 다시 짠다.
-- 2단계 파일럿은 보류: 게시판 후보를 새 주제에 맞게 다시 찾아야 한다(D-106).
+- 2단계 파일럿 진행 중: D-106 게시판 후보 7곳 제안함(미점검). 수집 출처는 Arctic Shift/Reddit 그대로
+  유지하기로 확정(D-109) — 바뀐 건 게시판 목록뿐.
 - 만들어 둔 코드 (주제 무관, 재사용 가능)
-  - src/pipeline_log.py: 단계별 행 수 기록(테스트 완료)
-  - src/arctic_api.py: Arctic Shift `/api/posts/search` 호출, 429 시 X-RateLimit-Reset만큼 대기 후 재시도
-  - src/check_subreddits.py: 게시판 적합성 점검 로직(통계만 logs/에 저장, 원문 저장 안 함) — 점검 기준 문구는
-    감정 관련이라 새 주제에 맞게 손볼 필요 있음
-  - ⚠ 위 두 파일은 가짜 데이터로만 테스트함. 파라미터 이름(subreddit, after, before, limit, sort, fields)과
-    응답 형태({"data": [...]}), limit 최댓값은 실제 API로 확인되지 않았음.
-- 아직 없는 것: src/collect.py, src/make_reading_sample.py, src/classify.py(사실/추측 분류, 옛 map_wheel.py 대체)
+  - src/lib/pipeline_log.py: 단계별 행 수 기록 → outputs/logs/pipeline_counts.csv
+  - src/lib/arctic_api.py: Arctic Shift `/api/posts/search` 호출, 429 시 X-RateLimit-Reset만큼 대기 후 재시도
+  - src/lib/text_preview.py: 01·02가 같이 쓰는 미리보기 정규식(post_kind, HEDGE, OTHER_PERSON 등)
+  - src/01_check_subreddits.py: P1 게시판 상태 점검(2026-11-25 새 주제용으로 개편). 기본 대상은 D-117의 5곳,
+    기간은 1년 전~30일 전. 지표: 제거율, 이미지·링크 비율, 본문 길이, 추측 단서 문장 비율, 타인 언급 문장 비율,
+    D-113 미리보기(타인 언급 문장 vs 아닌 문장의 추측 단서 비율), 자해 언급 비율. fields를 지정하지 않음.
+    가짜 데이터와 정규식 단위 사례로 확인함. 실제 API 실행은 아직.
+  - 실제 API 확인(2026-11-25, 브라우저 조회): 응답 형태 {"data": [...]} 맞음. subreddit, before(YYYY-MM-DD),
+    limit, sort=desc, fields 동작 확인. fields=id,subreddit,author,created_utc,title,selftext,over_18은
+    정상. 단 fields에 is_self·removed_by_category·link_flair_text 등을 넣으면 클라이언트 오류가 남(어느 필드가
+    원인인지는 미확인) → 그래서 01_check_subreddits.py와 02_collect.py는 fields를 쓰지 않음. limit 최댓값은 아직 미확인.
+  - 관찰(표본 작음, 참고용): r/AmIOverreacting 한 달 전 글 20개 중 11개가 [removed], 3개가 이미지 글.
+    게시판별 제거율·이미지 비율을 점검 지표에 꼭 넣어야 함.
+- src/02_collect.py: 목표 문장 수까지 수집(D-124), NSFW 요청 단계 제외(D-125), run_id pilot-/main- 구분(D-126).
+  모의 테스트 완료, 실제 실행 전.
+- src/02b_make_reading_sample.py: P4 읽기 샘플(파일럿 전용). 2026-11-28 실행 완료(D-135).
+- 아직 없는 것: 03_clean, 04_extract, 05_classify, 06_evaluate, run_all.py
 - 참고: src/__pycache__/는 이전 세션의 컴파일 흔적(.gitignore 처리됨, 지워도 됨)
 
 ## 보류 중인 결정 (docs/decisions.md)
-- D-106 새 주제에 맞는 게시판 후보: "사소한 일 과잉사고" 글이 많은 곳(예: r/AmIOverreacting, r/OCD,
-  r/overthinkers — 추측, 점검 전) 다시 탐색.
+- (확정) D-117 수집 게시판 5곳: r/relationship_advice, r/offmychest, r/TrueOffMyChest, r/needadvice,
+  r/socialanxiety. 선정 기준은 글 내용(타인의 마음에 대한 추측, D-115). 제외: r/AmIOverreacting(이미지,
+  D-112), r/AmItheAsshole(규칙이 형식을 강제, D-116), r/OCD(추측 대상이 자기 침투사고, D-115).
+- (확정) D-113 가설과 근거, D-118 독심술 초점 → 실험 배경 초안 docs/report/background_draft.md
+- D-119 FACT는 진위가 아니라 서술 형식으로 정의(제안, 3단계에서 확정).
 - D-107 사실/추측과 무관한 감정·욕구 표현 문장(예: 자해 언급) 처리: 추천은 제3 레이블(FEELING/OTHER) +
   flag_selfharm은 레이블과 독립된 별도 플래그.
 - D-108 "학습 문장 1,000개 이상"(D-012)을 세는 단위: D-105 취지(단서 1개 이상 + 레이블마다 최소 개수)를
   FACT/SPECULATION(및 D-107의 제3 레이블) 기준으로 재정의.
 
 ## 다음 할 일
-1. CBT 사고 기록 원출처(Beck, Padesky)를 직접 확인하고, hedge/speculation 탐지 관련 NLP 문헌(BioScope,
-   CoNLL-2010 hedge task 등 — 아직 확인 전, 추측)을 조사해 단서 카테고리를 확정한다.
-2. D-106용 게시판 후보를 새로 정하고 `src/check_subreddits.py`로 점검(점검 기준 문구를 새 주제에 맞게 수정).
-3. 점검 결과로 게시판 확정 → D-106 기록 업데이트.
-4. D-107(제3 레이블), D-108(카운팅 단위)을 라벨링 가이드 작성 시점에 사용자와 확정.
-5. collect.py 작성·실행 → P3 검증 → 데이터 사전 갱신 → 샘플 생성 → docs/pilot_notes.md 작성.
+1. (완료) P1 실행 → 결과와 해석은 decisions.md D-120. D-113 미리보기는 차이가 작아 가설을 지지한다고 말할 수 없음.
+2. (확정) D-123 규모(전체 1,000+ / FACT·SPEC 후보 각 300+), D-124 문장 수 균등 할당(성격까지 없애지는 못함을
+   보고서에 명시), D-125 NSFW 수집 단계 제외, D-126 파일럿 글은 test 제외.
+3. (완료) 파일럿 수집 pilot-20261125, P3 검증(D-132). 폴더 구조 정리(D-133).
+   (완료) P4 읽기 샘플 생성(D-135), 자해 언급 글은 로컬 샘플에만 경고와 함께 포함(D-134).
+   다음: 사용자가 data/interim/pilot_reading_sample.md를 읽고 docs/notes/pilot_notes.md(양식 있음) 작성 → P6.
+4. (진행 중, D-110·D-111) 문헌 조사 남은 일: ⓐ Beck·Padesky 원문 열람, ⓑ FACT 쪽 단서 조사,
+   ⓒ Reddit 캐주얼 추측 표현 보강(P5 읽기 메모 이후).
+5. D-107(제3 레이블), D-119(FACT 정의)를 3단계 라벨링 가이드 작성 시 확정.
+
+## 커밋 상태
+- `git status` 기준 현재 미커밋 상태인 파일: CLAUDE.md(참고문헌·다음할일 갱신), docs/decisions.md
+  (D-110·D-111 추가), docs/collection_protocol.md(이전 세션 수정분). README.md, .gitattributes,
+  .gitmessage는 커밋됨. 2026-11-25 저녁 구조 정리(D-133)로 src/·logs/·reports/ 파일이 옮겨졌으니 다음 커밋에서
+  이동(rename)으로 함께 커밋해야 함.
+  사용자가 VS Code에서 직접 커밋하기로 함(D-004).
+- Claude가 제안했던 7개 커밋 분류안(시기별: 인프라/1단계 마무리/2단계 코드/오늘 주제 변경)은 참고용으로
+  대화 기록에만 남아 있고 문서화하지 않았다. 다음 세션에서 필요하면 다시 설명 가능.
 
 ## 참고 문헌·출처
 - NHS, "Thought record". https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record (2차 출처)
 - Psychology Tools, "Thought Records in CBT: 10 Things Therapists Need To Know". https://www.psychologytools.com/articles/thought-records-in-cbt-10-things-therapists-need-to-know (2차 출처, Padesky 7칸 사고 기록)
-- Beck·Padesky 원출처는 아직 직접 확인 전.
+- Beck, A. T. (1976). *Cognitive Therapy and the Emotional Disorders*. International Universities Press.
+  Padesky, C. A. (1983). "7-Column Thought Record." Center for Cognitive Therapy. 원출처 서지는 확인했으나
+  원문은 아직 직접 열람하지 못함(docs/decisions.md D-110).
+- Hyland, K. (1998). *Hedging in Scientific Research Articles*. John Benjamins.
+  Farkas, R. et al. (2010). "The CoNLL-2010 Shared Task: Hedge Detection." https://aclanthology.org/W10-3001/
+  Vincze, V. et al. (2008). "The BioScope corpus." *BMC Bioinformatics*. — 추측(SPECULATION) 단서 카테고리
+  후보 조사, 원문 미열람 부분 있음(docs/decisions.md D-111).
 - Arctic Shift: https://github.com/ArthurHeitmann/arctic_shift
 - (이전 주제의 Willcox Feeling Wheel·Nummenmaa 문헌은 더 이상 쓰지 않음. docs/decisions.md D-014 참고.)
