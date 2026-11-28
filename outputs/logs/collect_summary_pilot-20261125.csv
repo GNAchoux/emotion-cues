@@ -1,0 +1,6 @@
+run_id,subreddit,target_sentences,k_per_window,requested,received,unique_posts,text_posts,est_sentences,est_hedge_sentences,reached_target
+pilot-20261125,relationship_advice,150,1,19,19,19,7,174,19,True
+pilot-20261125,offmychest,150,1,10,10,10,8,150,14,True
+pilot-20261125,TrueOffMyChest,150,1,17,17,17,6,171,18,True
+pilot-20261125,needadvice,150,1,27,27,27,15,153,12,True
+pilot-20261125,socialanxiety,150,1,28,28,28,21,151,23,True
