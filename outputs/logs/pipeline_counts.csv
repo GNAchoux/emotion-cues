@@ -1,0 +1,7 @@
+run_id,timestamp,stage,script,input_rows,output_rows,dropped,drop_reason,params,git_commit
+pilot-20261125,2026-11-25T20:25:49+09:00,1_collect_posts_relationship_advice,collect.py,19,19,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
+pilot-20261125,2026-11-25T20:27:09+09:00,1_collect_posts_offmychest,collect.py,10,10,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
+pilot-20261125,2026-11-25T20:30:04+09:00,1_collect_posts_TrueOffMyChest,collect.py,17,17,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
+pilot-20261125,2026-11-25T20:34:59+09:00,1_collect_posts_needadvice,collect.py,27,27,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
+pilot-20261125,2026-11-25T20:39:02+09:00,1_collect_posts_socialanxiety,collect.py,28,28,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
+pilot-20261125,2026-11-28T20:11:50+09:00,2b_reading_sample,02b_make_reading_sample.py,57,40,17,not_sampled 17,n=40; per_board=8; seed=20261125,152f3a7

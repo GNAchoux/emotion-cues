@@ -13,8 +13,8 @@ venv/
 
 # ── 노트북 출력에 원문이 남을 수 있으므로 출력이 포함된 노트북은 올리지 않음 ──
 # (공유할 노트북은 출력을 지운 뒤 *_clean.ipynb 이름으로 저장)
-notebooks/*.ipynb
-!notebooks/*_clean.ipynb
+*.ipynb
+!*_clean.ipynb
 
 # ── 개인 메모·비밀 정보 ──
 .env

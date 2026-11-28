@@ -9,7 +9,7 @@
 # ── 바닥글(선택): 참고 정보. 해당하는 줄만 남긴다
 # 단계: 2
 # 결정: D-104
-# 데이터: run_id=pilot-YYYYMMDD (행 수는 logs/pipeline_counts.csv)
+# 데이터: run_id=pilot-YYYYMMDD (행 수는 outputs/logs/pipeline_counts.csv)
 # 지표: dev 정밀도 0.00→0.00, 재현율 0.00→0.00
 # resolves: #이슈번호
 
