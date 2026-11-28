@@ -1,6 +1,6 @@
-"""단계별 행 수를 logs/pipeline_counts.csv에 한 줄씩 추가하는 도우미.
+"""단계별 행 수를 outputs/logs/pipeline_counts.csv에 한 줄씩 추가하는 도우미.
 
-모든 단계 스크립트(collect, clean, extract ...)는 작업이 끝날 때
+모든 단계 스크립트(01_check, 02_collect, 03_clean ...)는 작업이 끝날 때
 log_counts()를 한 번 호출해서 "몇 개가 들어와서 몇 개가 나갔는지"를 남긴다.
 
 행 수를 적는 규칙:
@@ -9,11 +9,11 @@ log_counts()를 한 번 호출해서 "몇 개가 들어와서 몇 개가 나갔�
 - 문장 분리처럼 행이 늘어나는 단계: expands=True 로 표시(dropped는 빈칸)
 
 사용 예:
-    from pipeline_log import log_counts
-    log_counts(run_id="pilot-20261125", stage="2_drop_dup", script="clean.py",
+    from lib.pipeline_log import log_counts
+    log_counts(run_id="pilot-20261125", stage="2_drop_dup", script="03_clean.py",
                input_rows=200, output_rows=187, drop_reason="dup 13",
                params="min_chars=200")
-    log_counts(run_id="pilot-20261125", stage="3_split_sentences", script="clean.py",
+    log_counts(run_id="pilot-20261125", stage="3_split_sentences", script="03_clean.py",
                input_rows=187, output_rows=1520, expands=True)
 """
 import csv
@@ -21,9 +21,9 @@ import subprocess
 from datetime import datetime
 from pathlib import Path
 
-# 프로젝트 최상위 폴더(src/의 한 단계 위)
-ROOT = Path(__file__).resolve().parents[1]
-LOG_PATH = ROOT / "logs" / "pipeline_counts.csv"
+# 프로젝트 최상위 폴더(src/lib/의 두 단계 위)
+ROOT = Path(__file__).resolve().parents[2]
+LOG_PATH = ROOT / "outputs" / "logs" / "pipeline_counts.csv"
 FIELDS = [
     "run_id",       # 실행 묶음 이름. 예: pilot-20261125, main-20261202
     "timestamp",    # 기록 시각(ISO 8601, 시간대 포함. 예: 2026-11-25T03:50:17+09:00)
