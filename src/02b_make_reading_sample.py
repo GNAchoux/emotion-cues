@@ -26,10 +26,10 @@ import argparse
 import csv
 import json
 import random
-import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+from lib.clean_text import mask
 from lib.pipeline_log import log_counts
 from lib.text_preview import SELFHARM, post_kind, split_sentences
 
@@ -37,21 +37,6 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 OUT_DIR = ROOT / "data" / "interim"
 SEED = 20261125
-
-# ── 마스킹(미리보기). 순서가 중요: 이메일 → 링크 → u/ → r/ ──
-MASKS = [
-    (re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b"), "[EMAIL]"),
-    (re.compile(r"https?://\S+|www\.\S+"), "[URL]"),
-    (re.compile(r"(?<![\w/])/?u/[A-Za-z0-9_-]{3,20}\b"), "[USER]"),
-    (re.compile(r"(?<![\w/])/?r/[A-Za-z0-9_]{2,21}\b", re.I), "[SUB]"),
-]
-
-
-def mask(text):
-    for pattern, token in MASKS:
-        text = pattern.sub(token, text)
-    return text
-
 
 def load_text_posts(run_id):
     """run_id의 raw 파일에서 본문이 있는 글만 읽는다. 같은 id는 한 번만."""
