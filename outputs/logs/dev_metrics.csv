@@ -1,0 +1,5 @@
+iteration,n_eval,n_stale_skipped,model,accuracy,macro_f1,speculation_f1,mind_recall
+20261129_233249,41,0,classifier,0.2927,0.1154,0.0,0.0
+20261129_233249,41,0,baseline,0.2927,0.1363,0.1053,
+20261129_235034,41,0,classifier,0.3659,0.228,0.2222,0.0
+20261129_235034,41,0,baseline,0.2927,0.1363,0.1053,
