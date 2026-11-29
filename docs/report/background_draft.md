@@ -2,10 +2,7 @@
 
 ## 왜 사실과 추측을 나누는가
 
-인지행동치료(CBT)의 사고 기록(thought record)은 상황, 자동적 사고, 그 생각을 지지하는 근거와 반대하는 근거를
-차례로 적게 해서, 일어난 일(사실)과 그에 대한 해석(추측)을 분리해 보도록 돕는다(NHS; Psychology Tools,
-원출처 Beck 1976·Padesky 1983은 2차 출처로 확인). 이 프로젝트는 그중 "사실과 추측을 나누는" 단계를
-정규표현식으로 흉내 낼 수 있는지 확인한다.
+인지행동치료(CBT)의 사고 기록(thought record)은 상황, 자동적 사고, 그 생각을 지지하는 근거와 반대하는 근거를 차례로 적게 해서, 일어난 일(사실)과 그에 대한 해석(추측)을 분리해 보도록 돕는다(NHS; Psychology Tools, 원출처 Beck 1976·Padesky 1983은 2차 출처로 확인). 이 프로젝트는 그중 "사실과 추측을 나누는" 단계를 정규표현식으로 흉내 낼 수 있는지 확인한다.
 
 ## 왜 독심술(mind reading)에 초점을 두는가
 
@@ -39,6 +36,5 @@
 - Eyal, T., Steffel, M., & Epley, N. (2018). Perspective mistaking: Accurately understanding the mind of another requires getting perspective, not taking perspective. _Journal of Personality and Social Psychology, 114_(4), 547–571. https://doi.org/10.1037/pspa0000115
 - Ickes, W. (2003). _Everyday Mind Reading_. Prometheus Books.
 - Chicago Booth Review, SAGE Encyclopedia of Human Relationships
-- Roemer, L., Molina, S., & Borkovec, T. D. (1997). An investigation of worry content among generally anxious individuals. _Journal of Nervous and Mental Disease, 185_(5), 314–319. (원문 대조 필요)
-- Sharma, A. et al. (2023). Cognitive Reframing of Negative Thoughts through Human-Language Model Interaction. _ACL 2023_. https://arxiv.org/abs/2305.02466 (항목별 건수는 arXiv:2503.15979의 집계 기준)
+- Sharma, A. et al. (2023). Cognitive Reframing of Negative Thoughts through Human-Language Model Interaction. _ACL 2023_. https://arxiv.org/abs/2305.02466
 - A Survey of Cognitive Distortion Detection and Classification in NLP. arXiv:2508.09878.

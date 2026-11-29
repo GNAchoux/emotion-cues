@@ -29,7 +29,7 @@
   → 05 사실/추측 분류 → 06 평가
 ```
 
-`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(지금은 01, 02까지 있음). `02b_`처럼 글자가 붙은 것은 파일럿 전용 도구다.
+`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(지금은 01~03까지 있음). `02b_`, `03b_`처럼 글자가 붙은 것은 그 단계의 보조 도구다.
 각 단계가 끝나면 `outputs/logs/pipeline_counts.csv`에 "몇 개가 들어와서 몇 개가 나갔는지"를 기록한다.
 테이블과 칼럼 정의는 [데이터 사전](docs/data_dictionary.md)을 본다.
 
@@ -49,10 +49,15 @@ epp_project/
 │  ├─ 01_check_subreddits.py  게시판 상태 점검
 │  ├─ 02_collect.py           수집
 │  ├─ 02b_make_reading_sample.py  파일럿 읽기 샘플(파일럿 전용)
+│  ├─ 03_clean.py             정제 → 문장 → 절
+│  ├─ 03b_make_label_sheet.py 정답 세트 배정과 라벨링 시트
+│  ├─ 03c_export_labels.py    라벨링 시트 → 원문 없는 정답 파일
 │  └─ lib/                    공통 모듈(직접 실행하지 않음)
 │     ├─ arctic_api.py        Arctic Shift API 호출
 │     ├─ pipeline_log.py      단계별 행 수 기록
-│     └─ text_preview.py      점검·수집용 미리보기 정규식
+│     ├─ text_preview.py      점검·수집용 미리보기 정규식
+│     ├─ clean_text.py        본문 정제·마스킹
+│     └─ segment.py           문장 분리·절 분리
 │
 ├─ outputs/                   코드가 만든 결과 — 손으로 고치지 않음
 │  ├─ logs/                   행 수 기록, 수집 요청 내역(manifest), 수집 요약
@@ -60,10 +65,13 @@ epp_project/
 │
 ├─ docs/                      사람이 쓰는 문서
 │  ├─ decisions.md            결정 기록(맨 위에 현재 유효한 결정 요약)
+│  ├─ labeling_guide.md       라벨 정의·판단 규칙·시트 쓰는 법
 │  ├─ data_dictionary.md      테이블·칼럼 정의
 │  ├─ collection_protocol.md  수집 절차
 │  ├─ notes/                  작업 기록(정규식 개선 로그, 파일럿 읽기 메모)
 │  └─ report/                 보고서 초안
+│
+├─ annotations/               정답 세트 배정과 라벨(원문 없이 ID·라벨만) — 커밋함
 │
 └─ data/                      ⛔ GitHub에 올리지 않음
    ├─ raw/                    API 응답 그대로. 수정 금지
@@ -71,8 +79,6 @@ epp_project/
    ├─ processed/              문장·단서·분류 테이블
    └─ snapshot/               제출용 데이터(작성자 정보 제거)
 ```
-
-정답 세트와 단서 사전은 3단계에서 `annotations/`에 추가한다(원문 없이 ID만 저장해 커밋 가능).
 
 ## 실행 환경 준비 (Windows)
 
@@ -94,6 +100,9 @@ pip install -r requirements.txt
 python src/01_check_subreddits.py                                  # 게시판 상태 점검(원문 저장 안 함)
 python src/02_collect.py --run-id pilot-YYYYMMDD --target 150       # 파일럿 수집
 python src/02b_make_reading_sample.py                              # 파일럿 읽기 샘플(로컬 전용 출력)
+python src/03_clean.py --run-ids pilot-YYYYMMDD main-YYYYMMDD     # 정제 → 문장 → 절
+python src/03b_make_label_sheet.py --split dev --annotator A       # 라벨링 시트(로컬 전용)
+python src/03c_export_labels.py --split dev --annotator A         # 라벨 → annotations/
 python src/02_collect.py --run-id main-YYYYMMDD --target 900        # 본 수집
 ```
 
