@@ -33,3 +33,4 @@ n/a,2026-11-29T23:50:07+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e
 n/a,2026-11-29T23:50:34+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
 pilot-20261125,2026-11-29T14:53:37+00:00,2c_snapshot,02c_make_snapshot.py,101,101,0,필드만 줄임(행 그대로),fields=11+author_is_bot,9e06f80
 main-20261129,2026-11-29T14:53:37+00:00,2c_snapshot,02c_make_snapshot.py,579,579,0,필드만 줄임(행 그대로),fields=11+author_is_bot,9e06f80
+labels-dev,2026-11-30T00:27:20+09:00,3b_label_sheet_dev_A,03b_make_label_sheet.py,108,172,,,seed=20261129; n=200,0112903
