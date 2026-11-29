@@ -5,3 +5,31 @@ pilot-20261125,2026-11-25T20:30:04+09:00,1_collect_posts_TrueOffMyChest,collect.
 pilot-20261125,2026-11-25T20:34:59+09:00,1_collect_posts_needadvice,collect.py,27,27,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
 pilot-20261125,2026-11-25T20:39:02+09:00,1_collect_posts_socialanxiety,collect.py,28,28,0,api_short 0; dup 0,target=150; k=1; over_18=false; windows=48,152f3a7
 pilot-20261125,2026-11-28T20:11:50+09:00,2b_reading_sample,02b_make_reading_sample.py,57,40,17,not_sampled 17,n=40; per_board=8; seed=20261125,152f3a7
+pilot-20261125,2026-11-29T00:41:33+09:00,3_load_dedup,03_clean.py,101,101,0,dup 0,min_chars=200; min_words=3,9e06f80
+pilot-20261125,2026-11-29T00:41:33+09:00,3_filter_posts,03_clean.py,101,55,46,nontext 44; bot 0; nsfw 0; short 2; dup_text 0 (TL;DR·EDIT 문단 2개 삭제),min_chars=200; min_words=3,9e06f80
+pilot-20261125,2026-11-29T00:41:33+09:00,3_split_sentences,03_clean.py,55,797,,"버린 조각: 짧음 31, 비영어 0",min_chars=200; min_words=3,9e06f80
+pilot-20261125,2026-11-29T00:41:34+09:00,3_split_clauses,03_clean.py,797,1232,,,min_chars=200; min_words=3,9e06f80
+labels-dev,2026-11-29T00:41:35+09:00,3b_label_sheet_dev_A,03b_make_label_sheet.py,200,299,,,seed=20261129; n=200,9e06f80
+main-20261129,2026-11-29T18:44:12+09:00,1_collect_posts_relationship_advice,02_collect.py,96,96,0,api_short 0; dup 0,target=900; k=3; over_18=false; windows=48,9e06f80
+main-20261129,2026-11-29T18:45:32+09:00,1_collect_posts_offmychest,02_collect.py,48,48,0,api_short 0; dup 0,target=900; k=2; over_18=false; windows=48,9e06f80
+main-20261129,2026-11-29T18:48:03+09:00,1_collect_posts_TrueOffMyChest,02_collect.py,132,132,0,api_short 0; dup 0,target=900; k=3; over_18=false; windows=48,9e06f80
+main-20261129,2026-11-29T18:50:58+09:00,1_collect_posts_needadvice,02_collect.py,188,188,0,api_short 0; dup 0,target=900; k=4; over_18=false; windows=48,9e06f80
+main-20261129,2026-11-29T18:52:02+09:00,1_collect_posts_socialanxiety,02_collect.py,115,115,0,api_short 0; dup 0,target=900; k=5; over_18=false; windows=48,9e06f80
+pilot-20261125+main-20261129,2026-11-29T23:27:02+09:00,3_load_dedup,03_clean.py,680,680,0,dup 0,min_chars=200; min_words=3,9e06f80
+pilot-20261125+main-20261129,2026-11-29T23:27:02+09:00,3_filter_posts,03_clean.py,680,309,371,nontext 351; bot 0; nsfw 0; short 18; dup_text 2 (TL;DR·EDIT 문단 16개 삭제),min_chars=200; min_words=3,9e06f80
+pilot-20261125+main-20261129,2026-11-29T23:27:03+09:00,3_split_sentences,03_clean.py,309,5418,,"버린 조각: 짧음 140, 비영어 0",min_chars=200; min_words=3,9e06f80
+pilot-20261125+main-20261129,2026-11-29T23:27:03+09:00,3_split_clauses,03_clean.py,5418,8210,,,min_chars=200; min_words=3,9e06f80
+n/a,2026-11-29T23:32:41+09:00,4_extract_cues,04_extract.py,8210,674,,단서 있는 절 376/8210(질문 표시 제외),,9e06f80
+n/a,2026-11-29T23:32:41+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:32:49+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:35:08+09:00,4_extract_cues,04_extract.py,8210,725,,단서 있는 절 423/8210(질문 표시 제외),,9e06f80
+n/a,2026-11-29T23:35:08+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:35:29+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:35:53+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:45:05+09:00,4_extract_cues,04_extract.py,8210,725,,단서 있는 절 423/8210(질문 표시 제외),,9e06f80
+n/a,2026-11-29T23:45:06+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:50:07+09:00,4_extract_cues,04_extract.py,8210,725,,단서 있는 절 423/8210(질문 표시 제외),,9e06f80
+n/a,2026-11-29T23:50:07+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+n/a,2026-11-29T23:50:34+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e06f80
+pilot-20261125,2026-11-29T14:53:37+00:00,2c_snapshot,02c_make_snapshot.py,101,101,0,필드만 줄임(행 그대로),fields=11+author_is_bot,9e06f80
+main-20261129,2026-11-29T14:53:37+00:00,2c_snapshot,02c_make_snapshot.py,579,579,0,필드만 줄임(행 그대로),fields=11+author_is_bot,9e06f80

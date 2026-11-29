@@ -1,0 +1,6 @@
+run_id,subreddit,target_sentences,k_per_window,requested,received,unique_posts,text_posts,est_sentences,est_hedge_sentences,reached_target
+main-20261129,relationship_advice,900,3,96,96,96,36,1044,121,True
+main-20261129,offmychest,900,2,48,48,48,32,910,85,True
+main-20261129,TrueOffMyChest,900,3,132,132,132,47,913,92,True
+main-20261129,needadvice,900,4,188,188,188,69,905,122,True
+main-20261129,socialanxiety,900,5,115,115,115,87,933,134,True
