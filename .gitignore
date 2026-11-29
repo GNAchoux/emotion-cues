@@ -19,6 +19,9 @@ venv/
 # ── 개인 메모·비밀 정보 ──
 .env
 *.local.md
+decisions.md
+docs/report/presentation_plan.md
+outputs/figures
 
 # ── OS / 편집기 ──
 .DS_Store
