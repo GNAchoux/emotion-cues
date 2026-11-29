@@ -5,6 +5,15 @@
 """
 import re
 
+# ── 패턴 매칭용 아포스트로피 정규화(저장된 text는 바꾸지 않음, 04·05가 매칭 직전에만 씀) ──
+CURLY_APOSTROPHE = re.compile(r"[‘’ʼʻ]")
+
+
+def normalize_apostrophes(text):
+    """둥근 아포스트로피(’)를 '로 바꾼다. I’m/don’t 같은 축약형이 패턴에 안 걸리는 문제(2026-11-30) 대응."""
+    return CURLY_APOSTROPHE.sub("'", text)
+
+
 # ── 글 상태 판정 ──
 REMOVED_TEXT = re.compile(r"^\s*\[(?:deleted|removed)\]\s*$", re.I)
 IMAGE_URL = re.compile(r"(?:i\.redd\.it|i\.imgur\.com|\.(?:png|jpe?g|gif|webp)(?:\?|$))", re.I)

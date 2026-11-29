@@ -27,7 +27,7 @@ from pathlib import Path
 
 from lib.metrics import accuracy, confusion_matrix, plot_confusion, precision_recall_f1
 from lib.pipeline_log import log_counts
-from lib.text_preview import HEDGE
+from lib.text_preview import HEDGE, normalize_apostrophes
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
@@ -71,7 +71,7 @@ def decide_label(categories):
 
 def baseline_predict(text):
     """기준선(단서 단어 세기, `docs/eval_plan.md` §3): FACT/SPECULATION만 찍는다."""
-    return "SPECULATION" if HEDGE.search(text) else "FACT"
+    return "SPECULATION" if HEDGE.search(normalize_apostrophes(text)) else "FACT"
 
 
 def classify_all():
@@ -87,7 +87,8 @@ def classify_all():
         label, target, rule = decide_label(cues_by_clause.get(c["clause_id"], set()))
         # 규칙 I(가이드 §4): 동사 없는 조각은 앞 절과 같은 레이블(같은 문장 안에서만).
         if (rule == "RULE_DEFAULT_FACT" and int(c["clause_idx"]) > 0
-                and prev.get("sentence_id") == c["sentence_id"] and not FINITE_VERB.search(c["text"])):
+                and prev.get("sentence_id") == c["sentence_id"]
+                and not FINITE_VERB.search(normalize_apostrophes(c["text"]))):
             label, target, rule = prev["label"], prev["target"], "RULE_I_INHERIT_PREV"
         row = {
             "clause_id": c["clause_id"], "label": label, "target": target, "rule_id": rule,

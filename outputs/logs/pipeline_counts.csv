@@ -34,3 +34,23 @@ n/a,2026-11-29T23:50:34+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,9e
 pilot-20261125,2026-11-29T14:53:37+00:00,2c_snapshot,02c_make_snapshot.py,101,101,0,필드만 줄임(행 그대로),fields=11+author_is_bot,9e06f80
 main-20261129,2026-11-29T14:53:37+00:00,2c_snapshot,02c_make_snapshot.py,579,579,0,필드만 줄임(행 그대로),fields=11+author_is_bot,9e06f80
 labels-dev,2026-11-30T00:27:20+09:00,3b_label_sheet_dev_A,03b_make_label_sheet.py,108,172,,,seed=20261129; n=200,0112903
+labels-test,2026-11-30T01:21:37+09:00,3b_label_sheet_test_A,03b_make_label_sheet.py,100,161,,,seed=20261129; n=100,41d8ed9
+n/a,2026-11-30T02:05:49+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:09:32+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:10:38+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:10:47+09:00,4_extract_cues,04_extract.py,8210,845,,단서 있는 절 529/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:10:48+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:12:12+09:00,4_extract_cues,04_extract.py,8210,913,,단서 있는 절 590/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:12:13+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:13:18+09:00,4_extract_cues,04_extract.py,8210,926,,단서 있는 절 602/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:13:19+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:14:06+09:00,4_extract_cues,04_extract.py,8210,936,,단서 있는 절 612/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:14:07+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:14:26+09:00,4_extract_cues,04_extract.py,8210,989,,단서 있는 절 663/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:14:27+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:15:02+09:00,4_extract_cues,04_extract.py,8210,1073,,단서 있는 절 740/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:15:03+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:16:55+09:00,4_extract_cues,04_extract.py,8210,1125,,단서 있는 절 788/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:16:55+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T02:17:19+09:00,4_extract_cues,04_extract.py,8210,1123,,단서 있는 절 786/8210(질문 표시 제외),,41d8ed9
+n/a,2026-11-30T02:17:20+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
