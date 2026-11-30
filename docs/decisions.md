@@ -23,7 +23,9 @@
 | 작업 방식 | 문서·주석 한국어, 커밋 규칙(velog 컨벤션), Git은 사용자가 VS Code에서 | D-006, D-013, D-004 |
 | 정제 | 200자 미만 글·3단어 미만 문장 제외, 비영어 글자 `[NON_EN]`, 이모지·마크다운·TL;DR·EDIT 제거, 봇 제외, 제목은 라벨링 안 함 | D-140, D-141 |
 | 정답 세트 | dev 100문장(파일럿 포함 가능, Claude 제안 라벨을 사람이 확인)·test 100문장(본 수집에서만, 제안 없음), 배정·라벨은 ID와 내용 지문만 커밋 | D-142, D-144 |
-| 검증 | 두 번째 라벨러 B를 못 구함 → A–B kappa 없음. 공개 데이터 Thinking Trap으로 외부 타당도만 확인(Pang & Lee는 시간상 뺌) | D-145, D-147 |
+| 검증 | 두 번째 라벨러 B를 못 구함 → A–B kappa 없음. 공개 데이터 Thinking Trap으로 외부 타당도만 확인(Pang & Lee는 시간상 뺌), 라이선스는 CC BY-NC-ND 4.0 확인됨 | D-145, D-147, D-150 |
+| test 결과 | accuracy 0.460, SPECULATION_f1 0.232, MIND_recall 0.154 — 기준선보다도 못함, 목표치 미달. dev 과적합으로 판단, test를 보고 분류기를 다시 고치지 않음 | D-151 |
+| 발표 그림 | 7·8·10번 장 그림은 `07_figures.py`가 `outputs/logs/` CSV만 읽어 만든다(숫자 직접 입력 없음, test 혼동 행렬은 기존 그림 재사용) | D-152 |
 | 일정·범위 | 발표자료·코드 마감 2026-11-30 23:50(제출 후 수정 불가). 목표치는 보수적 안. 절 분리 개선(S1~S5)·시연 영상은 하지 않음 | D-147 |
 | 폴더 구조 | 코드 `src/`(번호 붙인 실행 스크립트 + `lib/`), 코드 결과 `outputs/`, 사람 문서 `docs/`, 정답 `annotations/` | D-133, D-142 |
 
@@ -646,3 +648,58 @@
   읽는 순서가 달라졌다. 교수님이 다른 운영체제에서 돌리면 결과가 달라질 수 있었다.
 - **방법**: `load_raw()`에서 파일 이름을 소문자로 바꿔 정렬한다. 지금까지의 결과(Windows에서 만든 것)와 같아지는 쪽을 골랐다.
 - **영향**: 기존 결과·정답 세트는 바뀌지 않는다(Linux에서 다시 돌려 바이트 단위로 같음 확인, splits에 걸린 글 없음).
+
+## D-150 Thinking Trap 라이선스를 바로잡고, 검증에 쓸 파일을 정한다 — 확정 (2026-11-30)
+
+- **바로잡음**: D-145는 "저장소에 라이선스 파일이 없다"고 적었으나, 저장소 루트에 `LICENSE.md`가 있다
+  (CC BY-NC-ND 4.0 — 출처 표시, 비영리, 변형물 재배포 금지). 수업 개인 프로젝트(비영리)이고 데이터를 가공해 다시
+  배포하지 않으므로(검증에만 쓰고 `data/`는 커밋하지 않음, D-002) 조건에 맞는다. 인용은 Sharma, Lin, Miner, Atkins
+  & Althoff(2023) *Cognitive Reframing of Negative Thoughts through Human-Language Model Interaction*, ACL.
+- **쓰는 파일**: `data/external/thinking_traps.jsonl`(situation+thought를 합친 `prompt`, 사고의 함정 종류 `completion`).
+  D-145가 적은 `reframing_dataset.csv`(situation·thought·reframe 칼럼 분리)와 같은 데이터를 다른 형식으로 담았는데,
+  jsonl 쪽이 칼럼을 합칠 필요가 없어 표준 라이브러리(`json`)만으로 바로 쓸 수 있다.
+- **방법**: `completion`에 "mind reading"이 들어간 행만 추렸다(대소문자·앞뒤 공백 무시). `prompt`를
+  `lib/segment.py`로 문장·절로 나눈 뒤, 절 중 하나라도 분류기가 SPECULATION(MIND)으로 찍으면 그 문항을 "잡음"으로 센다.
+- **결과**(2026-11-30): mind reading 81문항 중 23개를 SPECULATION(MIND)으로 잡음(재현율 0.284) — `outputs/logs/thinking_trap_validation.csv`.
+  우리 test MIND 재현율(목표 ≥0.50)보다 낮다. 원인은 분야 차이로 보인다: Thinking Trap 문장은 치료 교육용으로 다듬어진
+  짧은 문어체 예시이고, 우리 분류기의 MIND 패턴은 Reddit 특유의 비속어·줄임말·구어체 표현(§ `docs/notes/iteration_log.md`
+  반복 2)에 맞춰져 있다. `eval_plan.md` §6이 이미 적어 둔 한계("영어·형식이 달라 완전히 같은 기준으로 비교 불가")로 보고서에 남긴다.
+
+## D-151 test 평가 결과를 보고 분류기를 다시 고치지 않는다 — 확정 (2026-11-30)
+
+- **결과**(`06_evaluate.py`, test 161절, 1회): accuracy 0.460, macro_f1 0.245, SPECULATION_f1 0.232, MIND_recall 0.154,
+  target_multiclass_acc 0.054. 기준선(HEDGE만, accuracy 0.466, SPECULATION_f1 0.286)**보다도 못했다**. `eval_plan.md` §4
+  보수적 안의 세 목표치(accuracy +10%p, SPECULATION F1 ≥0.55, MIND재현율 ≥0.50)를 전부 못 넘었다. dev(172절)에서는
+  accuracy 0.610·SPECULATION_f1 0.621·MIND_recall 0.533이었다(A5) — `outputs/logs/test_metrics.csv`, `outputs/figures/
+  test_confusion_20261130_113829.png`.
+- **원인**: 정규식 규칙이 dev 172절(그중에서도 반복 2에서 패턴을 늘린 소수 사례)에 과적합된 것으로 보인다 —
+  `docs/notes/iteration_log.md` 반복 2가 이미 "더 고치면 dev 과적합 위험이 크다"고 적어 둔 우려가 그대로 나타났다.
+  `outputs/logs/dev_ablation.csv`를 보면 SPEC_MIND·FEELING_WORD·SPEC_SELF 그룹의 dev 기여도가 가장 컸는데, 이 그룹들이
+  과적합 후보로 의심된다.
+- **검토한 대안과 선택하지 않은 이유**: test 점수를 보고 정규식을 "조금만" 다시 조정하는 방안을 검토했다. 통상적인
+  train/dev/test 3분할에서 파라미터는 **dev(검증셋)**로 조정하고 test는 모든 조정이 끝난 뒤 한 번만 봐서 일반화 성능의
+  불편 추정치를 얻는다. test를 보고 되돌아가 고치면(그래디언트 학습이 아니라 사람이 직접 보고 고치는 것도 포함) 그 다음
+  test 점수는 더 이상 "한 번도 안 본 데이터" 기준이 아니다(test set leakage) — test가 작을수록(161개) 몇 개 규칙만
+  바꿔도 점수가 크게 움직여 이 효과가 더 크다. D-010·`eval_plan.md` §7("test는 한 번만")을 그대로 지키기로 하고,
+  `04_extract.py`·`05_classify.py`는 고치지 않는다.
+- **대신 하는 것**: 이 결과와 원인(dev 과적합)을 보고서·발표의 한계로 명시한다. 분석은 `dev_ablation.csv`(규칙 그룹별
+  dev 기여도)로 보완한다.
+
+## D-152 발표 그림 3장을 CSV만 읽는 스크립트로 만든다 — 확정 (2026-11-30)
+
+- **무엇**: `src/07_figures.py`가 `outputs/logs/`의 `dev_metrics.csv`·`test_metrics.csv`·`thinking_trap_validation.csv`·
+  `dev_ablation.csv`만 읽어 `outputs/figures/fig_slide7_dev_vs_test.png`, `fig_slide8_mind_recall.png`,
+  `fig_slide10_ablation.png`를 만든다(같은 이름으로 덮어씀). `run_all.py`의 마지막 단계로 넣었다. 7-2 표의 V4·V6·V8.
+- **왜**: 교수님이 직접 실행해 손편집 여부를 판별하므로(D-128) 그림 속 숫자도 코드에 적지 않고 CSV에서 읽는다.
+- **어느 행을 쓰나**: dev는 마지막 `iteration`(A5 최종, 172절), test는 마지막 `timestamp`, Thinking Trap은 마지막 행.
+  `run_all.py`는 06 기본 실행(test 평가)을 다시 돌려 `test_metrics.csv`에 줄이 쌓이므로 "마지막"으로 정했다(분류기가
+  `classifier-frozen` 이후 바뀌지 않아 값은 같다). 쓴 시각은 화면과 `pipeline_counts.csv`의 `params`에 남긴다.
+- **지킨 것**: 정답 파일(`annotations/gold_test_*.csv`)·원문(`data/`)은 열지 않는다(D-144). test 혼동 행렬은 06이 만든
+  `test_confusion_20261130_113829.png`를 그대로 쓴다. 화면 글자는 한국어(정확도·추측 판정 점수·독심술을 잡아낸 비율·
+  규칙 묶음 이름)로 쓰고 F1·recall·ablation·dev·test 같은 말은 쓰지 않는다.
+- **글꼴**: Malgun Gothic → AppleGothic → NanumGothic 순으로 고르고, 리눅스 확인용으로 Noto Sans CJK를 마지막 대체
+  글꼴로 두었다. 하나도 없으면 경고만 내고 계속 그린다(다른 PC에서 멈추지 않게).
+- **시연 출력(2순위)**: `src/08_demo.py`가 9·10번 장의 지어낸 문장을 04·05 분류기로 돌려 절마다 레이블·target·판단 규칙·
+  걸린 pattern_id를 `outputs/demo/demo_output.txt`에 남긴다(분류기 코드는 고치지 않고 불러다 씀, test·dev와 무관).
+  발표 화면의 잡음/놓침 표시는 이 파일과 맞춘다. `run_all.py`에는 넣지 않았다(시연용이라 평가 재현과 무관).
+

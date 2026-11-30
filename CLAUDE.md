@@ -29,7 +29,7 @@ CBT 사고 기록의 "상황(사실) / 감정 / 자동적 사고(해석)" 칸 �
   4. 어떤 방법과 도구가 좋을까? 5. 사용자·Claude의 생각 외에 결과를 검증할 장치는? 6. 대조할 명확한 평가 기준이 있나?
 - 데이터 정책·도구 사용법·문헌 같은 사실은 출처를 확인해 링크를 달고, 추측이면 추측이라고 적는다.
 - 결정을 내리거나 바꾸면 `docs/decisions.md`에 새 번호로 기록한다(지우지 않고 '대체됨' 표시, 맨 위 요약표도 갱신).
-  다음 번호는 **D-150**.
+  다음 번호는 **D-153**.
 - 칼럼을 추가·변경하면 `docs/data_dictionary.md`를 먼저 고친다.
 - 문서와 코드 주석은 한국어, 변수·함수·파일 이름은 영어.
 - **커밋**: `타입(스코프): 제목` + 본문 + 바닥글(D-013, `.gitmessage`). 타입은 feat, fix, build, chore, ci, docs, style, refactor,
@@ -65,6 +65,7 @@ src/
   04_extract.py               단서 추출(정규식 패턴, pattern_id)                        ⬜ 아직 없음
   05_classify.py              절 분류(FACT/SPECULATION/FEELING/OTHER + target)          ⬜
   06_evaluate.py              test 평가 1회, 외부 데이터 검증                           ⬜
+  07_figures.py               발표 그림 3장(outputs/logs/ CSV만 읽음, D-152)            ✅
   lib/arctic_api.py           Arctic Shift API(422·429 재시도)
   lib/pipeline_log.py         단계별 행 수 → outputs/logs/pipeline_counts.csv
   lib/text_preview.py         01·02용 미리보기 정규식(본 분류기 아님)
@@ -183,11 +184,11 @@ python src/03c_export_labels.py --split dev --annotator A
 | V1 | 5 | 수집 깔때기 막대(요청→본문→정제 글 수) | `collect_summary_*.csv`, `pipeline_counts.csv`(이미 있음) | 🔲 남음 |
 | V2 | 5 | 게시판별 레이블 비율 누적 막대 | test(또는 임시로 분류기 예측) 라벨 분포 | 🔲 남음(A8·A9 뒤가 정확) |
 | V3 | 6 | 파이프라인 흐름도(수집→정제→절→단서→분류) | 없음(구조도) | 🔲 남음 |
-| V4 | 7 | 분류기 vs 기준선 막대(레이블별 F1) | `dev_metrics.csv`(dev용 있음) → test 뒤 갱신 | 🟡 dev로 임시 가능, test는 A9 뒤 |
+| V4 | 7 | 분류기 vs 기준선 막대(연습·처음 보는 데이터 × 정확도·추측 판정 점수) | `dev_metrics.csv`, `test_metrics.csv` | ✅ `fig_slide7_dev_vs_test.png`(07_figures.py, D-152) |
 | V5 | 7 | 4×4 혼동 행렬 | `dev_metrics.csv`/`06_evaluate.py` | 🟡 dev용 완료(`dev_confusion_20261129_235034.png`), test용은 A9 뒤 |
-| V6 | 8 | MIND 재현율 막대(우리 test vs Thinking Trap) | test 평가 + Thinking Trap 검증(A9) | 🔲 남음 |
+| V6 | 8 | MIND 재현율 막대(dev·test·Thinking Trap + 목표선) | test 평가 + Thinking Trap 검증(A9) | ✅ `fig_slide8_mind_recall.png` |
 | V7 | 9 | dev 반복별 정확도 꺾은선 | `dev_metrics.csv` 반복 기록(1회차 있음, 더 쌓여야 함) | 🟡 데이터 쌓이는 중 |
-| V8 | 9 | 규칙 그룹 절제 실험 막대 | `eval_plan.md` §5 절제 실험(A9에서 함께) | 🔲 남음 |
+| V8 | 10 | 규칙 그룹 절제 실험 막대 | `dev_ablation.csv` | ✅ `fig_slide10_ablation.png` |
 | V9 | 10 | 시연 출력 캡처(사고 기록 초안 화면) | 분류기 완성 + 시연 스크립트(A9 뒤) | 🔲 남음 |
 
 ## 8. 결정이 필요한 것

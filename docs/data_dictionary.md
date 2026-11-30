@@ -228,3 +228,16 @@ raw와 줄 수·순서가 같고, 아래 필드만 남긴다. **작성자 관련
 
 `data/external/thinking_traps.jsonl`은 Thinking Trap 원본(D-145, D-150)을 내려받은 로컬 캐시다. `data/` 아래라 커밋하지 않는다.
 
+## ⑫ 발표용 그림 — `07_figures.py` ✅
+
+`outputs/logs/`의 CSV만 읽고(정답·원문은 안 읽음) 같은 이름으로 덮어쓴다. 새 칼럼은 없다(D-152).
+
+| 파일 | 입력 | 내용 |
+|---|---|---|
+| `outputs/figures/fig_slide7_dev_vs_test.png` | `dev_metrics.csv` 마지막 `iteration`, `test_metrics.csv` 마지막 `timestamp`(각 classifier·baseline) | 정확도·추측 판정 점수(`speculation_f1`), 연습/처음 보는 데이터 × 우리 규칙/기준선 |
+| `outputs/figures/fig_slide8_mind_recall.png` | 위 두 파일의 `mind_recall` + `thinking_trap_validation.csv` 마지막 행(`mind_recall`, `n_mindreading`) | 독심술을 잡아낸 비율 3개 + 목표 50% 선 |
+| `outputs/figures/fig_slide10_ablation.png` | `dev_ablation.csv`에서 `delta_accuracy`≠0인 묶음 | 정확도 변화(%p), 많이 떨어지는 순 |
+| `outputs/demo/demo_output.txt` | `08_demo.py` 안의 지어낸 문장(데이터 안 읽음) | 절마다 레이블·target·판단 규칙·pattern_id·기준선 레이블(9·10번 장 시연 확인용) |
+
+`pipeline_counts.csv`에는 `stage=7_make_figures`로 남는다(`input_rows`=읽은 CSV 행 수, `output_rows`=그림 3장, `params`에 쓴 시각·글꼴).
+
