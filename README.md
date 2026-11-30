@@ -29,8 +29,8 @@
   → 05 사실/추측 분류 → 06 평가(test 1회 + dev 절제 실험 + 외부 데이터 검증)
 ```
 
-`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(01~06). `02b_`·`03b_`·`03c_`처럼 글자가 붙은 것은 그 단계의 보조 도구다.
-전체를 한 번에 돌리려면 `python run_all.py`(이미 모은 데이터로 03~06만 실행, 수집은 따로)를 쓴다.
+`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(01-06). `02b_`,`03b_`,`03c_`처럼 글자가 붙은 것은 그 단계의 보조 도구다.
+전체를 한 번에 돌리려면 `python run_all.py`(이미 모은 데이터로 03-06만 실행, 수집은 따로)를 쓴다.
 각 단계가 끝나면 `outputs/logs/pipeline_counts.csv`에 "몇 개가 들어와서 몇 개가 나갔는지"를 기록한다.
 테이블과 칼럼 정의는 [데이터 사전](docs/data_dictionary.md)을 본다.
 
@@ -42,7 +42,7 @@
 ```
 epp_project/
 ├─ README.md                  프로젝트 소개·실행 방법
-├─ run_all.py                 03~06을 한 번에 실행(제출용 재현 확인)
+├─ run_all.py                 03-06을 한 번에 실행(제출용 재현 확인)
 ├─ requirements.txt
 ├─ CLAUDE.md                  Claude Code 작업 지침과 현재 상태
 ├─ .gitignore / .gitattributes / .gitmessage
@@ -125,7 +125,7 @@ python src/06_evaluate.py --thinking-trap                           # 외부 데
 
 - `--run-id`는 `pilot-` 또는 `main-`으로 시작해야 하고, 같은 run_id로 다시 실행하면 거부한다(raw 덮어쓰기 방지).
 - Arctic Shift 서버가 바쁘면 422("Timeout. Maybe slow down a bit")가 나는데, 자동으로 다시 시도한다.
-- 수집을 새로 하지 않고 이미 있는 데이터(또는 제출용 스냅샷)로 03~06을 한 번에 돌리려면 `python run_all.py`
+- 수집을 새로 하지 않고 이미 있는 데이터(또는 제출용 스냅샷)로 03-06을 한 번에 돌리려면 `python run_all.py`
   (`--source snapshot`으로 스냅샷 사용, `--run-ids`로 run_id 지정)를 쓴다.
 
 ## 커밋 규칙
