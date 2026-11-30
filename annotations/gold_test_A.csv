@@ -54,7 +54,7 @@ clause_id,clause_hash,annotator,source,label,target,bad_split,note
 1r45etg_036_c2,bd540139c3,A,A,SPECULATION,CAUSE,0,
 1r45etg_043_c0,e1f816548c,A,A,FACT,,0,
 1r45etg_043_c1,b049b93a6b,A,A,FACT,,0,
-1rmvz1o_003_c0,6.03E+136,A,A,SPECULATION,SELF,0,
+1rmvz1o_003_c0,602667e131,A,A,SPECULATION,SELF,0,
 1rmwpwx_009_c0,2132226d23,A,A,FACT,,0,
 1rt4cor_003_c0,ad7bfa361b,A,A,FACT,,0,
 1rzcp85_001_c0,2d80ab5618,A,A,SPECULATION,MIND,0,
