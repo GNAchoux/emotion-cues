@@ -217,3 +217,14 @@ raw와 줄 수·순서가 같고, 아래 필드만 남긴다. **작성자 관련
 
 `src/01_check_subreddits.py`가 만든다. 칼럼 뜻은 `docs/collection_protocol.md`의 P1 표를 본다.
 
+## ⑪ 평가 결과 — `06_evaluate.py` ✅
+
+| 파일 | 언제 | 칼럼 |
+|---|---|---|
+| `outputs/logs/test_metrics.csv` | 기본 실행(test 1회, D-010) | `timestamp`, `n_eval`, `model`(classifier/baseline), `accuracy`, `macro_f1`, `speculation_f1`, `mind_recall`, `target_multiclass_acc`, `meets_accuracy_gain10`·`meets_speculation_f1_055`·`meets_mind_recall_050`(`eval_plan.md` §4 보수적 안 달성 여부) |
+| `outputs/figures/test_confusion_{시각}.png` | 기본 실행 | test 4×4 혼동 행렬 |
+| `outputs/logs/dev_ablation.csv` | `--ablation`(dev만, 여러 번 가능) | `group`(절제한 규칙 그룹, `06_evaluate.py`의 `ABLATION_GROUPS`+`CLAUSE_INHERIT`), `accuracy`, `macro_f1`, `speculation_f1`, `mind_recall`, `delta_accuracy`·`delta_macro_f1`(전체 모델과의 차이) |
+| `outputs/logs/thinking_trap_validation.csv` | `--thinking-trap`(공개 데이터, 여러 번 가능) | `n_mindreading`, `n_detected_as_mind`, `mind_recall`, `source`(D-150) |
+
+`data/external/thinking_traps.jsonl`은 Thinking Trap 원본(D-145, D-150)을 내려받은 로컬 캐시다. `data/` 아래라 커밋하지 않는다.
+

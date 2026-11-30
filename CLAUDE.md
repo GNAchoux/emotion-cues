@@ -1,127 +1,216 @@
 # CLAUDE.md — epp_project 작업 지침
 
 영어데이터처리 수업 개인 프로젝트. 사용자와 Claude가 공동 작업자로 진행한다.
-자세한 내용은 README.md, docs/ 아래 문서를 먼저 읽는다.
+이 파일은 **작업 규칙 + 지금 상태 + 다음 할 일**을 담는다. 근거와 이력은 `docs/decisions.md`(맨 위 요약표 먼저)에 있다.
+마지막 갱신: 2026-11-30
 
-## 프로젝트 한 줄
-사소한 일에서 불필요하게 깊이 생각하는 사람들을 위해, 영어로 쓴 상황 설명 글(Reddit)에서
-정규표현식으로 단서를 추출해 각 문장이 사실(FACT)인지 추측(SPECULATION)인지 구분한다.
-CBT 사고 기록(thought record)의 "사실/자동적 사고 분리" 단계를 정규식으로 흉내 낼 수 있는지 확인한다.
-(2026-11-25 주제 변경. 이전 주제: 신체증상 기반 Willcox Feeling Wheel 6감정 추출. docs/decisions.md D-014 참고.)
+---
 
-- 평가: 아이디어와 완성도. 시각화·UI는 평가하지 않음.
-- 핵심 도구: 수업에서 배운 Python과 표준 라이브러리 `re`. 외부 라이브러리는 requests, pandas 정도만.
+## 1. 프로젝트
 
-## 진행 방식
-- 단계(0~7)가 끝날 때마다 멈추고, 결과와 다음 단계를 보여준다.
-- 사용자 판단이 필요한 선택은 추천안과 이유를 붙여 물어본다.
-- 데이터 정책·도구 사용법·문헌 같은 사실은 출처를 확인해 링크를 달고, 추측이면 추측이라고 표시한다.
-- 결정을 내리거나 바꾸면 docs/decisions.md에 기록한다(기존 항목은 지우지 않고 '대체됨' 표시).
-- 칼럼을 추가·변경하면 docs/data_dictionary.md를 먼저 고친다.
+**한 줄**: 사소한 일에서 불필요하게 깊이 생각하는 사람들을 위해, 영어로 쓴 상황 설명 글(Reddit)을 정규표현식으로 절 단위로 나누고,
+각 절이 사실(FACT) / 해석·추측(SPECULATION) / 감정(FEELING) / 기타(OTHER) 중 무엇인지 단서로 구분한다.
+CBT 사고 기록의 "상황(사실) / 감정 / 자동적 사고(해석)" 칸 구분을 정규식으로 흉내 낼 수 있는지 확인한다.
+독심술(타인의 마음 짐작)은 SPECULATION의 하위 태그 `target=MIND`로 따로 집계한다(D-136).
+
+- **평가**: 같은 반 학생 상호평가 Excitement(주제의 흥미·난도) 1~5 + Soundness(수집·처리·분석·**시각화** 완성도) 1~5.
+  그림도 코드가 `outputs/figures/`에 만든다(D-147). 교수님은 손편집 여부를 따로 판별한다.
+- **도구**: 수업에서 배운 Python과 표준 라이브러리 `re`가 핵심. 외부 라이브러리는 requests, pandas, matplotlib(그림, D-147) 정도만.
+- **라벨 정의**: `docs/labeling_guide.md`(현재 v0.5). 절마다 label 1개, SPECULATION이면 target 1개
+  (MIND / FUTURE / CAUSE / LABEL / GENERAL / IF / SELF).
+- **최종 제출(D-127, D-128, D-131)**: 발표자료(PPT/PDF 파일, 링크 금지), 바로 실행 가능한 코드(저장소를 잠시 Public으로 바꾸고
+  `submission` 태그 주소 제출), 데이터는 제출용 스냅샷을 따로 압축. 교수님은 결과를 손으로 편집했는지 판별하고, 직접 돌려 볼 수 있다.
+
+## 2. 작업 방식
+
+- 단계가 끝날 때마다 멈추고, 결과와 다음 단계를 보여준다. 사용자 판단이 필요한 선택은 **추천안과 이유**를 붙여 묻는다.
+- 새 요청(특히 각 단계의 첫 요청)은 아래 체크리스트로 먼저 검토하고, 빠진 게 있으면 진행 전에 묻는다.
+  1. 이 작업을 하는 이유는? 2. 그 분야 최고 전문가라면 시키지 않은 것 중 뭘 더 할까? 3. 직접 확인할 원본 자료는?
+  4. 어떤 방법과 도구가 좋을까? 5. 사용자·Claude의 생각 외에 결과를 검증할 장치는? 6. 대조할 명확한 평가 기준이 있나?
+- 데이터 정책·도구 사용법·문헌 같은 사실은 출처를 확인해 링크를 달고, 추측이면 추측이라고 적는다.
+- 결정을 내리거나 바꾸면 `docs/decisions.md`에 새 번호로 기록한다(지우지 않고 '대체됨' 표시, 맨 위 요약표도 갱신).
+  다음 번호는 **D-150**.
+- 칼럼을 추가·변경하면 `docs/data_dictionary.md`를 먼저 고친다.
 - 문서와 코드 주석은 한국어, 변수·함수·파일 이름은 영어.
-- 사용자의 새 요청(특히 각 단계의 첫 요청)을 받으면 아래 체크리스트로 먼저 구조화해서 검토하고,
-  빠진 내용이 있으면 진행 전에 사용자에게 질의한다:
-  1. 이 작업을 하는 이유가 무엇일까?
-  2. [관련 분야]의 최고 전문가라면, 사용자가 시키지 않은 것 중 뭘 더 할까?
-  3. 직접 확인해야 할 원본 자료는 무엇일까?
-  4. [요청 작업]을 진행하려면, 어떤 방법과 도구를 쓰는 것이 좋을까?
-  5. 사용자와 Claude의 생각 외에, 결과를 검증하기 위한 장치는 무엇이 있을까?
-  6. 명확한 평가 기준이 존재하고 그것과 대조할 수 있나?
+- **커밋**: `타입(스코프): 제목` + 본문 + 바닥글(D-013, `.gitmessage`). 타입은 feat, fix, build, chore, ci, docs, style, refactor,
+  test, perf. 바닥글에 `단계:`, `결정:`, `데이터:`, `지표:`. Claude가 직접 커밋해도 되는지는 **먼저 사용자에게 묻는다**(D-004).
 
-## 최종 제출 요건 (D-127, D-128)
-- 필수: 발표자료(PPT/PDF), **바로 실행 가능한 코드**. 선택: 데이터, 실행 동영상.
-- 교수님은 결과를 손으로 편집했는지 판별하고, 흥미로운 주제는 직접 돌려 본다.
-- 그래서: 모든 결과는 코드로만 생성(outputs/ 아래 수동 편집 금지, 사람이 쓰는 건 docs/), 최종 진입점 `python run_all.py`,
-  제출 데이터 스냅샷으로 오프라인 재현 가능하게, 시드 고정·상대 경로·Windows에서 확인.
-- 제출 데이터의 개인정보 처리 방식은 D-129(보류, 추천: author 지운 제출용 스냅샷).
-- 제출 방법(D-131): 코드는 저장소를 잠시 Public으로 바꿔 `submission` 태그 주소로 제출, 데이터는 제출용 스냅샷을
-  따로 압축. 발표자료만 링크 금지(PPT/PDF 파일). Public 전환 전 이력에 원문·작성자 이름 없는지 점검.
+## 3. 절대 규칙
 
-## 절대 규칙
-- `data/raw/`는 수정하지 않는다. 모든 가공은 원본에서 다시 만들 수 있어야 한다.
-- `data/` 아래 원문은 커밋하지 않는다(.gitignore 처리됨). 저장소는 Private.
-- 게시판 이름을 감정 정답으로 쓰지 않는다(순환 논리 방지).
-- 정규식은 dev 세트로만 고친다. test 세트는 6단계에서 한 번만 평가한다.
-- 평가 지표·목표치는 5단계 시작 전에 docs/eval_plan.md에 적고 커밋 + `eval-plan-locked` 태그.
-- 원문은 보고서·샘플 출력에 길게 인용하지 않는다. 자해·자살 언급 글은 `flag_selfharm`으로 표시만 하고 내용은 출력하지 않는다.
+- `data/raw/`는 수정하지 않는다. 모든 결과는 원본에서 코드로 다시 만들 수 있어야 한다(D-003, D-128).
+- `data/` 아래 원문은 커밋하지 않는다(.gitignore 처리). `annotations/`에는 ID·라벨·내용 지문만 둔다.
+  **`note` 칸에 원문을 적지 않는다.** 커밋 전에 `annotations/*.csv`에 원문이 없는지 확인한다.
+- `outputs/`는 코드만 만든다(사람이 고치지 않음). 사람이 쓰는 건 `docs/`.
+- 게시판 이름을 정답으로 쓰지 않는다(D-007).
+- 정규식(절 분리기·추출기·분류기)은 **dev로만** 고친다. test는 6단계에서 **한 번만** 평가한다.
+- test에는 Claude 제안 라벨을 넣지 않는다. **Claude는 test 라벨을 보거나 달지 않는다**(D-144).
+- 평가 지표·목표치는 추출기 개선을 시작하기 전에 `docs/eval_plan.md`에 적고 커밋 + `eval-plan-locked` 태그(D-010).
+  test 라벨링 전에 가이드를 고정하고 `guide-locked` 태그.
+- 파일럿 글(`is_pilot=1`)은 test에 넣지 않는다(D-126, `03b`가 자동으로 막음).
+- 보고서·발표·GitHub 파일에는 원문을 길게 인용하지 않는다. 자해·자살 언급 글은 `flag_selfharm`으로 표시하고 내용은 공유 결과물에
+  내보내지 않는다(로컬 읽기·라벨링 파일에는 경고와 함께 포함, D-134).
 - 모든 단계 스크립트는 끝날 때 `src/lib/pipeline_log.py`의 `log_counts()`로 행 수를 기록한다.
-  (수집: 요청 수→받은 수 / 거르기: 들어온 수→남은 수 / 문장 분리처럼 늘어나는 단계: expands=True)
 
-## 커밋
-- 형식 `타입(스코프): 제목` + 본문 + 바닥글(D-013, README '커밋 규칙', .gitmessage 참고).
-  타입: feat, fix, build, chore, ci, docs, style, refactor, test, perf.
-  제목 50자 이내·마침표 없음·명령형, 본문 72자 줄바꿈·무엇과 왜, 바닥글에 단계·결정·데이터·지표.
-- D-004: 이전 세션에서는 작업 환경 제약 때문에 사용자가 VS Code에서 직접 커밋하기로 했다.
-  Claude Code에서 Claude가 커밋해도 되는지는 사용자에게 먼저 확인한다.
+## 4. 폴더와 코드
 
-## 현재 상태 (2026-11-25 기준)
-- 완료: 0단계(GitHub Private 저장소, 구조 논의) — 주제 변경(D-014)으로 일부 재논의함(인프라는 유지 확정)
-- 1단계 자료(README, 데이터 사전, 결정 기록, 로그 형식, 커밋 템플릿)는 인프라 부분은 유지, 주제 관련 부분(한 줄
-  요약, 왜 하는가, 파이프라인)은 README.md·CLAUDE.md에서 이미 갱신함. docs/data_dictionary.md의 ④~⑦
-  (clue_type, core_emotion, cue_emotion_map 등)은 옛 주제(EMO_WORD/BODY/SITUATION/NEG/INTENSITY, 6감정)
-  기준이라 아직 안 고침 — D-107(제3 레이블), D-108(카운팅 단위) 확정 후 3단계에서 다시 짠다.
-- 2단계 파일럿 진행 중: D-106 게시판 후보 7곳 제안함(미점검). 수집 출처는 Arctic Shift/Reddit 그대로
-  유지하기로 확정(D-109) — 바뀐 건 게시판 목록뿐.
-- 만들어 둔 코드 (주제 무관, 재사용 가능)
-  - src/lib/pipeline_log.py: 단계별 행 수 기록 → outputs/logs/pipeline_counts.csv
-  - src/lib/arctic_api.py: Arctic Shift `/api/posts/search` 호출, 429 시 X-RateLimit-Reset만큼 대기 후 재시도
-  - src/lib/text_preview.py: 01·02가 같이 쓰는 미리보기 정규식(post_kind, HEDGE, OTHER_PERSON 등)
-  - src/01_check_subreddits.py: P1 게시판 상태 점검(2026-11-25 새 주제용으로 개편). 기본 대상은 D-117의 5곳,
-    기간은 1년 전~30일 전. 지표: 제거율, 이미지·링크 비율, 본문 길이, 추측 단서 문장 비율, 타인 언급 문장 비율,
-    D-113 미리보기(타인 언급 문장 vs 아닌 문장의 추측 단서 비율), 자해 언급 비율. fields를 지정하지 않음.
-    가짜 데이터와 정규식 단위 사례로 확인함. 실제 API 실행은 아직.
-  - 실제 API 확인(2026-11-25, 브라우저 조회): 응답 형태 {"data": [...]} 맞음. subreddit, before(YYYY-MM-DD),
-    limit, sort=desc, fields 동작 확인. fields=id,subreddit,author,created_utc,title,selftext,over_18은
-    정상. 단 fields에 is_self·removed_by_category·link_flair_text 등을 넣으면 클라이언트 오류가 남(어느 필드가
-    원인인지는 미확인) → 그래서 01_check_subreddits.py와 02_collect.py는 fields를 쓰지 않음. limit 최댓값은 아직 미확인.
-  - 관찰(표본 작음, 참고용): r/AmIOverreacting 한 달 전 글 20개 중 11개가 [removed], 3개가 이미지 글.
-    게시판별 제거율·이미지 비율을 점검 지표에 꼭 넣어야 함.
-- src/02_collect.py: 목표 문장 수까지 수집(D-124), NSFW 요청 단계 제외(D-125), run_id pilot-/main- 구분(D-126).
-  모의 테스트 완료, 실제 실행 전.
-- src/02b_make_reading_sample.py: P4 읽기 샘플(파일럿 전용). 2026-11-28 실행 완료(D-135).
-- 아직 없는 것: 03_clean, 04_extract, 05_classify, 06_evaluate, run_all.py
-- 참고: src/__pycache__/는 이전 세션의 컴파일 흔적(.gitignore 처리됨, 지워도 됨)
+```
+src/
+  01_check_subreddits.py      게시판 상태 점검(통계만 저장)                         ✅
+  02_collect.py               게시판별 목표 문장 수까지 수집(NSFW 제외, run_id pilot-/main-) ✅
+  02b_make_reading_sample.py  파일럿 읽기 샘플(파일럿 전용)                          ✅
+  02c_make_snapshot.py        제출용 스냅샷(작성자 정보 삭제, D-129)                    ✅
+  03_clean.py                 raw → 정제 게시글 → 문장 → 절(내용 지문 포함)            ✅
+  03b_make_label_sheet.py     정답 세트 배정·라벨링 시트(--resize, --suggestions)        ✅
+  03c_export_labels.py        시트 → annotations/gold_*.csv(원문 없음, checked·source)   ✅
+  04_extract.py               단서 추출(정규식 패턴, pattern_id)                        ⬜ 아직 없음
+  05_classify.py              절 분류(FACT/SPECULATION/FEELING/OTHER + target)          ⬜
+  06_evaluate.py              test 평가 1회, 외부 데이터 검증                           ⬜
+  lib/arctic_api.py           Arctic Shift API(422·429 재시도)
+  lib/pipeline_log.py         단계별 행 수 → outputs/logs/pipeline_counts.csv
+  lib/text_preview.py         01·02용 미리보기 정규식(본 분류기 아님)
+  lib/clean_text.py           본문 정제·마스킹(D-140)   `python src/lib/clean_text.py`로 예시 확인
+  lib/segment.py              문장·절 분리(D-138)        `python src/lib/segment.py`로 예시 확인
+  lib/privacy.py              스냅샷 필드·봇 판정(D-129)  `python src/lib/privacy.py`로 예시 확인
+run_all.py                    전체 실행 진입점           ⬜ 아직 없음
+annotations/                  splits.csv, gold_*.csv, suggestions_dev_claude.csv (커밋함)
+outputs/logs, outputs/checks  코드가 만든 기록 (커밋함)
+docs/                         decisions, data_dictionary, labeling_guide, collection_protocol, notes/, report/
+data/raw|interim|processed|snapshot   ⛔ 로컬 전용
+```
 
-## 보류 중인 결정 (docs/decisions.md)
-- (확정) D-117 수집 게시판 5곳: r/relationship_advice, r/offmychest, r/TrueOffMyChest, r/needadvice,
-  r/socialanxiety. 선정 기준은 글 내용(타인의 마음에 대한 추측, D-115). 제외: r/AmIOverreacting(이미지,
-  D-112), r/AmItheAsshole(규칙이 형식을 강제, D-116), r/OCD(추측 대상이 자기 침투사고, D-115).
-- (확정) D-113 가설과 근거, D-118 독심술 초점 → 실험 배경 초안 docs/report/background_draft.md
-- D-119 FACT는 진위가 아니라 서술 형식으로 정의(제안, 3단계에서 확정).
-- D-107 사실/추측과 무관한 감정·욕구 표현 문장(예: 자해 언급) 처리: 추천은 제3 레이블(FEELING/OTHER) +
-  flag_selfharm은 레이블과 독립된 별도 플래그.
-- D-108 "학습 문장 1,000개 이상"(D-012)을 세는 단위: D-105 취지(단서 1개 이상 + 레이블마다 최소 개수)를
-  FACT/SPECULATION(및 D-107의 제3 레이블) 기준으로 재정의.
+실행(Windows, 프로젝트 최상위에서, 가상환경 `.venv\Scripts\Activate.ps1`):
 
-## 다음 할 일
-1. (완료) P1 실행 → 결과와 해석은 decisions.md D-120. D-113 미리보기는 차이가 작아 가설을 지지한다고 말할 수 없음.
-2. (확정) D-123 규모(전체 1,000+ / FACT·SPEC 후보 각 300+), D-124 문장 수 균등 할당(성격까지 없애지는 못함을
-   보고서에 명시), D-125 NSFW 수집 단계 제외, D-126 파일럿 글은 test 제외.
-3. (완료) 파일럿 수집 pilot-20261125, P3 검증(D-132). 폴더 구조 정리(D-133).
-   (완료) P4 읽기 샘플 생성(D-135), 자해 언급 글은 로컬 샘플에만 경고와 함께 포함(D-134).
-   다음: 사용자가 data/interim/pilot_reading_sample.md를 읽고 docs/notes/pilot_notes.md(양식 있음) 작성 → P6.
-4. (진행 중, D-110·D-111) 문헌 조사 남은 일: ⓐ Beck·Padesky 원문 열람, ⓑ FACT 쪽 단서 조사,
-   ⓒ Reddit 캐주얼 추측 표현 보강(P5 읽기 메모 이후).
-5. D-107(제3 레이블), D-119(FACT 정의)를 3단계 라벨링 가이드 작성 시 확정.
+```powershell
+python src/02_collect.py --run-id main-YYYYMMDD --target 900
+python src/03_clean.py --run-ids pilot-20261125 main-YYYYMMDD
+python src/03b_make_label_sheet.py --split test --annotator A
+python src/03c_export_labels.py --split dev --annotator A
+```
 
-## 커밋 상태
-- `git status` 기준 현재 미커밋 상태인 파일: CLAUDE.md(참고문헌·다음할일 갱신), docs/decisions.md
-  (D-110·D-111 추가), docs/collection_protocol.md(이전 세션 수정분). README.md, .gitattributes,
-  .gitmessage는 커밋됨. 2026-11-25 저녁 구조 정리(D-133)로 src/·logs/·reports/ 파일이 옮겨졌으니 다음 커밋에서
-  이동(rename)으로 함께 커밋해야 함.
-  사용자가 VS Code에서 직접 커밋하기로 함(D-004).
-- Claude가 제안했던 7개 커밋 분류안(시기별: 인프라/1단계 마무리/2단계 코드/오늘 주제 변경)은 참고용으로
-  대화 기록에만 남아 있고 문서화하지 않았다. 다음 세션에서 필요하면 다시 설명 가능.
+## 5. 지금까지 한 일 (요약)
 
-## 참고 문헌·출처
-- NHS, "Thought record". https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/thought-record (2차 출처)
-- Psychology Tools, "Thought Records in CBT: 10 Things Therapists Need To Know". https://www.psychologytools.com/articles/thought-records-in-cbt-10-things-therapists-need-to-know (2차 출처, Padesky 7칸 사고 기록)
-- Beck, A. T. (1976). *Cognitive Therapy and the Emotional Disorders*. International Universities Press.
-  Padesky, C. A. (1983). "7-Column Thought Record." Center for Cognitive Therapy. 원출처 서지는 확인했으나
-  원문은 아직 직접 열람하지 못함(docs/decisions.md D-110).
-- Hyland, K. (1998). *Hedging in Scientific Research Articles*. John Benjamins.
-  Farkas, R. et al. (2010). "The CoNLL-2010 Shared Task: Hedge Detection." https://aclanthology.org/W10-3001/
-  Vincze, V. et al. (2008). "The BioScope corpus." *BMC Bioinformatics*. — 추측(SPECULATION) 단서 카테고리
-  후보 조사, 원문 미열람 부분 있음(docs/decisions.md D-111).
-- Arctic Shift: https://github.com/ArthurHeitmann/arctic_shift
-- (이전 주제의 Willcox Feeling Wheel·Nummenmaa 문헌은 더 이상 쓰지 않음. docs/decisions.md D-014 참고.)
+| 단계 | 결과 | 결정 |
+|---|---|---|
+| 0~1 설계 | Private 저장소, 폴더 구조(코드 `src/` / 결과 `outputs/` / 문서 `docs/`), 데이터 사전, 커밋 규칙 | D-001~D-013, D-133 |
+| 주제 변경 | 신체증상 감정 추출 → 사실·추측 분리. 근거: CBT 사고 기록, Fact or Opinion 연습지, 공감 정확도 연구 | D-014, D-110, D-113 |
+| 게시판 | relationship_advice, offmychest, TrueOffMyChest, needadvice, socialanxiety(글 내용 기준). AmIOverreacting·AITA·OCD 제외 | D-112, D-115~D-117 |
+| 규모·할당 | 전체 문장 1,000+, FACT·SPECULATION 각 300+(절 단위). 게시판별 목표 문장 수 동일(900), 결과는 게시판별로도 보고 | D-123, D-124, D-138 |
+| 파일럿 | `pilot-20261125`: 요청 101 → 본문 글 57, NSFW 0, 제거율 44%. 정제 후 글 55 / 문장 797 / 절 1,232 | D-125, D-132, D-140 |
+| 라벨 체계 | 4레이블 + 7태그, 절 단위(정규식으로 미리 분리), FACT는 진위가 아니라 서술 형식, 제목은 라벨링 안 함 | D-136~D-139, D-141 |
+| 정답 세트 도구 | splits·gold는 ID와 내용 지문(SHA-1 10자리)으로 저장, 규칙이 바뀌면 지문으로 감지 | D-142 |
+| dev 검토 | 사용자 41줄 vs Claude 판단 일치 약 65% → 가이드 v0.4 규칙 H~O 추가. 절 분리 개선 후보 S1~S5 | D-143 |
+| dev 축소 | 100문장(절 153)으로 줄이기로 함, 나머지 112줄에 Claude 제안 라벨 | D-144 |
+| 검증 계획 | 두 번째 사람 라벨러 B를 구한다 + 공개 데이터(Thinking Trap 주, Pang & Lee 보조)로 외부 타당도 | D-145, D-146 |
+
+## 6. 지금 상태 (2026-11-29 밤) ⚠ 먼저 읽기
+
+- **제출용 스냅샷 완료(D-129)**: `data/snapshot/` 글 680개, 작성자 필드 없음. `03_clean.py --source snapshot`으로 재현되며 결과가
+  raw와 바이트 단위로 같다. 같은 확인 중 운영체제별 파일 순서 문제를 고침(D-149). 할 일 #11의 스냅샷 부분은 끝남.
+
+- **마감: 발표자료·코드 모두 2026-11-30 23:50**(제출 후 수정 불가). 발표 12-08 오후반 17번, 8분 목표. 구성·일정은
+  `docs/report/presentation_plan.md`. B는 못 구함 → kappa 없음, 외부 검증은 Thinking Trap만(D-147).
+- 평가 목표치는 보수적 안으로 정함(`eval_plan.md` v0.2). 커밋 + `eval-plan-locked` 태그는 아직.
+- **가이드 v0.6 완료(D-148)**: "feel like"+자기 몸·감정 반응 과장 → FEELING(규칙 P), 보지 못한 과거 행동 의심 →
+  target `PAST` 신설(규칙 Q, IF와 분리). `src/03c_export_labels.py`의 TARGETS에도 반영함.
+- **본 수집 완료**: `main-20261129`, 5곳 모두 `reached_target=True`(요청 579, 문장 추정 4,705).
+  `03_clean.py --run-ids pilot-20261125 main-20261129` 재실행 → 글 309개, 문장 5,418개, 절 8,210개. D-123 목표(문장 1,000+,
+  FACT·SPECULATION 후보 각 300+) 넉넉히 넘음(결과는 D-123에 적음).
+- **04_extract.py·05_classify.py v1 완료**: 정규식 단서 추출 + 판단 순서 분류기(가이드 §3) + 기준선(HEDGE) +
+  `--eval-dev`(dev 지표 → `outputs/logs/dev_metrics.csv`, 혼동 행렬 그림 → `outputs/figures/`). dev 41줄(아직 축소 전) 기준
+  1차: accuracy 0.293→0.366, SPECULATION_f1 0.000→0.222로 기준선(0.293/0.105)을 넘김. 목표치(F1≥0.55)까지는 많이 남음 —
+  거의 다 FACT로 기본 처리되는 게 원인(`docs/notes/iteration_log.md` 반복 1 참고). dev가 153절로 늘면 다시 돌려야 함.
+  matplotlib 설치 완료, 혼동 행렬 그림까지 저장됨(`outputs/figures/dev_confusion_20261129_235034.png`, Malgun Gothic으로
+  한글 깨짐 고침, `lib/metrics.py`). **#4 완전히 끝남.**
+- **A2·A6·A7·A8 완료(2026-11-30 새벽)**: dev는 100문장(절 172개)으로 축소·라벨링 끝났고(`gold_dev_A.csv`, 172행),
+  `eval-plan-locked`·`guide-locked` 태그도 이미 달려 있다. test는 161절 라벨링을 사용자가 마치고 `gold_test_A.csv`를
+  내보냈다(구조 검증만 Claude가 했다 — D-144상 라벨 내용·분포는 안 봄, note 11줄은 길지만 clause/sentence와 단어 겹침 0·영어
+  단어 없음이라 원문 유출은 아닌 것으로 보임, 사용자가 한 번 더 훑어보면 좋음).
+- **A5 2차 반복 완료**: dev가 172절로 늘어난 뒤 다시 돌려보니 분류기가 기준선보다도 못했다(accuracy 0.401, SPECULATION_f1
+  0.107 < 기준선 0.209) — dev 절의 18.6%에 둥근 아포스트로피(’)가 있어 `I'm`/`don't` 패턴이 전혀 안 걸렸던 게 크게 작용했다.
+  `lib/text_preview.normalize_apostrophes()`로 매칭 시점에만 정규화(저장된 clause text·hash는 그대로, D-142 보호)하고,
+  MIND·CAUSE·SELF·LABEL·GENERAL·FUTURE·FEELING 패턴을 여러 차례 보강(새 패턴마다 FP 0건 유지 확인) → **최종 accuracy 0.610,
+  macro_f1 0.578, SPECULATION_f1 0.621, MIND_recall 0.533 — `eval_plan.md` §4 보수적 안 세 지표(+10%p·≥0.55·≥0.50) 모두 달성**.
+  자세한 패턴별 기록은 `docs/notes/iteration_log.md` 반복 2. 남은 FN은 고유명사 주어·한 번뿐인 관용구가 대부분이라 과적합
+  위험 때문에 멈췄다(기록에 남김). **#A5 완전히 끝남.**
+- **`classifier-frozen` 태그 확인됨**: HEAD(`4a25145`)에 이미 달려 있다. A9의 "사용자 커밋·태그 대기"는 끝났다.
+- **06_evaluate.py 작성 완료**: test 1회 평가(기본 실행) + dev 절제 실험(`--ablation`) + Thinking Trap 외부 검증(`--thinking-trap`).
+  - **절제 실험**: dev(172절)에서 돌림. `outputs/logs/dev_ablation.csv`. SPEC_MIND·FEELING_WORD·SPEC_SELF 그룹을 빼면
+    accuracy·macro_f1이 가장 많이 떨어짐(각각 -0.052/-0.058/-0.047) — 이 세 그룹이 가장 많이 기여함. SPEC_PAST·SPEC_IF·
+    FEELING_BODY·OTHER_MARKERS·CLAUSE_INHERIT은 dev에서 변화가 0(사례가 적거나 다른 규칙과 겹침, 과적합은 아니고 커버리지
+    부족으로 보임).
+  - **Thinking Trap 외부 검증**: `data/external/thinking_traps.jsonl`(Sharma 외 2023)에서 "mind reading"으로 표시된 81문항 중
+    23개를 SPECULATION(MIND)으로 잡음(재현율 0.284). 우리 test 목표(≥0.50)보다 낮다 — 분야 차이(치료 교육용 문어체 vs
+    Reddit 구어체)로 해석, `docs/decisions.md` D-150에 기록. 저장소 LICENSE.md 확인함(CC BY-NC-ND 4.0, D-145 "라이선스 없음"
+    정정).
+  - **test 1회 평가 완료**(사용자가 `gold_test_A.csv`의 Excel 숫자 변환 셀을 고친 뒤 재실행): accuracy 0.460, macro_f1 0.245,
+    SPECULATION_f1 0.232, MIND_recall 0.154, target_multiclass_acc 0.054 — **기준선(accuracy 0.466, SPECULATION_f1 0.286)
+    보다도 못함**. dev(0.610/0.621/0.533, A5)보다 크게 낮고, `eval_plan.md` §4 목표치 세 개 모두 미달. dev 과적합으로 판단해
+    분류기(04/05)는 다시 고치지 않기로 했다(D-151 — test를 보고 사후 조정하는 건 train/dev/test 분리 원칙에 어긋남).
+    이 결과를 그대로 보고·발표에 쓰고, 원인 분석은 `dev_ablation.csv`로 보완한다. `outputs/logs/test_metrics.csv`,
+    `outputs/figures/test_confusion_20261130_113829.png`. **#A9 끝남.**
+- `run_all.py` 작성 완료(03~06을 한 번에 실행, 기본은 raw, `--source snapshot`으로 스냅샷 재현). `--source snapshot`으로
+  돌려 raw와 같은 수(글 309·문장 5,418·절 8,210)가 나오는 것을 확인함(A10 재현 확인 1차 완료, 아직 "새 폴더"에서는 안 해봄).
+- README.md를 05·06·run_all.py·data/external 등 지금 구조에 맞게 갱신함(이전 버전은 "01~03까지 있음"이라고 적혀 있었음).
+- `src/__pycache__/`가 남아 있을 수 있다(.gitignore 처리, 지워도 됨).
+
+## 7. 할 일 (마감 역산, D-147)
+
+이전 계획의 할 일 #5(절 분리 개선 S1~S5)와 Pang & Lee 검증, A–B kappa, 시연 영상은 하지 않는다.
+**7-1(분석)과 7-2(시각화)를 따로 표로 관리한다**(2026-11-29 밤부터, 사용자 요청) — 분석은 데이터·분류기·평가 코드,
+시각화는 `docs/report/presentation_plan.md`의 슬라이드별 그림 제작이다. 시각화는 분석 결과(지표·데이터)가 나와야 그릴 수 있는
+것이 많아 분석 진행에 따라 하나씩 풀린다.
+
+### 7-1. 분석(데이터·분류기·평가)
+
+| # | 언제 | 누가 | 할 일 | 상태 |
+|---|---|---|---|---|
+| A1 | 11/29 | 사용자 | 본 수집 `main-20261129`(5곳 `reached_target=True`) | ✅ 완료 |
+| A2 | 11/29 밤 | 사용자 | dev 첫 41줄 고치기(§6) → Excel 저장·닫기 → `--resize 100 --suggestions` → 제안 112줄 확인 → `03c --split dev` | ✅ 완료(172절) |
+| A3 | 11/29 밤 | 사용자(VS Code 세션) | 가이드 새 경우 2개 → v0.6, 결정 D-148 | ✅ 완료 |
+| A4 | 11/29 밤 | Claude | `03_clean.py --run-ids pilot-20261125 main-20261129` → 규모 확인(D-123) | ✅ 완료 |
+| A5 | 11/30 새벽 | Claude | dev 172절로 `04_extract.py`·`05_classify.py` 반복 개선 | ✅ 완료(accuracy 0.610, SPECULATION F1 0.621, MIND재현율 0.533 — 목표 세 지표 모두 달성) |
+| A6 | 11/29 ~23:30 | 사용자 | `eval_plan.md`·가이드 커밋 → `eval-plan-locked`, `guide-locked` 태그 | ✅ 완료 |
+| A7 | A6 뒤 | Claude | `03b --split test --annotator A` | ✅ 완료 |
+| A8 | 11/30 0~2시 | 사용자 | test 라벨링(161절, 분류기 결과 보지 않음) → `03c --split test` | ✅ 완료(`gold_test_A.csv`, 구조 검증만 Claude가 함) |
+| A9 | 11/30 오전 | Claude/사용자 | ~~dev로 분류기 반복~~(A5로 완료) → `classifier-frozen` 태그(확인됨) → Claude가 `06_evaluate.py`로 test 1회, dev 절제 실험, Thinking Trap 검증 | ✅ 완료 — test accuracy 0.460(기준선 0.466보다도 못함, 목표 미달, dev 과적합으로 판단, D-151로 재조정 안 함) |
+| A10 | 11/30 12~15시 | Claude | 제출 준비: `run_all.py`, README 실행 방법, 제출용 스냅샷(D-129), 새 폴더에서 재현 확인 | ✅ 완료 — `run_all.py`·README, 프로젝트 밖 새 폴더(scratchpad)에 `src`·`annotations`·`data/snapshot`만 복사해 `--source snapshot`으로 돌려 글 309·문장 5,418·절 8,210·dev 절제 실험 수치까지 원본과 똑같음을 확인함 |
+| A11 | 11/30 오후 | 사용자 | 커밋 → Public 전환 전 이력 점검 → `submission` 태그, 제출 | 🔲 남음 |
+
+### 7-2. 시각화(발표자료용 그림, `outputs/figures/`, `presentation_plan.md` 슬라이드 번호 기준)
+
+| # | 슬라이드 | 그림 | 필요한 입력 | 상태 |
+|---|---|---|---|---|
+| V1 | 5 | 수집 깔때기 막대(요청→본문→정제 글 수) | `collect_summary_*.csv`, `pipeline_counts.csv`(이미 있음) | 🔲 남음 |
+| V2 | 5 | 게시판별 레이블 비율 누적 막대 | test(또는 임시로 분류기 예측) 라벨 분포 | 🔲 남음(A8·A9 뒤가 정확) |
+| V3 | 6 | 파이프라인 흐름도(수집→정제→절→단서→분류) | 없음(구조도) | 🔲 남음 |
+| V4 | 7 | 분류기 vs 기준선 막대(레이블별 F1) | `dev_metrics.csv`(dev용 있음) → test 뒤 갱신 | 🟡 dev로 임시 가능, test는 A9 뒤 |
+| V5 | 7 | 4×4 혼동 행렬 | `dev_metrics.csv`/`06_evaluate.py` | 🟡 dev용 완료(`dev_confusion_20261129_235034.png`), test용은 A9 뒤 |
+| V6 | 8 | MIND 재현율 막대(우리 test vs Thinking Trap) | test 평가 + Thinking Trap 검증(A9) | 🔲 남음 |
+| V7 | 9 | dev 반복별 정확도 꺾은선 | `dev_metrics.csv` 반복 기록(1회차 있음, 더 쌓여야 함) | 🟡 데이터 쌓이는 중 |
+| V8 | 9 | 규칙 그룹 절제 실험 막대 | `eval_plan.md` §5 절제 실험(A9에서 함께) | 🔲 남음 |
+| V9 | 10 | 시연 출력 캡처(사고 기록 초안 화면) | 분류기 완성 + 시연 스크립트(A9 뒤) | 🔲 남음 |
+
+## 8. 결정이 필요한 것
+
+- (해결, 11/30) Claude가 직접 git 커밋을 해도 되는지 → **사용자가 직접 커밋한다**. Claude는 06_evaluate.py·run_all.py·
+  README·문서 변경분을 작업 트리에 그대로 두고 커밋하지 않는다.
+
+## 9. 알아 둘 기술 사항
+
+- Arctic Shift API: 응답 `{"data": [...]}`. `subreddit`, `after`/`before`(YYYY-MM-DD), `limit`, `sort`, `over_18=false` 동작 확인.
+  `fields`에 `is_self` 등을 넣으면 오류가 나서 쓰지 않는다. 바쁠 때 422("Timeout. Maybe slow down a bit")가 자주 나며 재시도로 해결된다.
+  파일럿 속도는 요청당 평균 9.5초.
+- 시트 CSV는 Excel용 UTF-8(BOM). Excel에서 저장할 때 형식을 **CSV UTF-8**로 유지한다.
+- `03c`는 label에 F/S/E/O(숫자 0도 OTHER)와 전체 이름을 받는다. SPECULATION에는 target 필수.
+- 문장·절 ID는 위치로 정해진다. 정제·분리 규칙을 바꾸면 내용 지문(`sentence_hash`, `clause_hash`)으로 바뀐 것을 찾는다(D-142).
+
+## 10. 참고 문헌
+
+- Beck(1976) *Cognitive Therapy and the Emotional Disorders*; Padesky(1983) 7칸 사고 기록 — 2차 출처로 확인, 원문 미열람(D-110)
+- Therapist Aid / Choosing Therapy "Fact or Opinion" 연습지, CCI "Thought Diary", Psychology Tools "Thought Records"(가이드 §출처)
+- Eyal, Steffel & Epley(2018) *JPSP* 114(4) — 상대 입장 되어 보기는 정확도를 못 높임 / Ickes 공감 정확도(D-113)
+- Clark & Wells(1995) 사회불안 인지 모형 / Roemer, Molina & Borkovec(1997) 걱정 내용(권·쪽수 원문 대조 필요)
+- Hyland(1998), CoNLL-2010(Farkas 외), BioScope(Vincze 외 2008) — 추측 표현 범주(D-111)
+- Sharma 외(2023) ACL, Thinking Trap 데이터 https://github.com/behavioral-data/Cognitive-Reframing — 라이선스 파일 없음, 인용 요청(D-145)
+- Pang & Lee(2004) Subjectivity v1.0 https://www.cs.cornell.edu/people/pabo/movie-review-data/
+- Arctic Shift https://github.com/ArthurHeitmann/arctic_shift

@@ -25,11 +25,12 @@
 ## 파이프라인
 
 ```
-01 게시판 점검 → 02 수집 → 03 정제·마스킹·문장 분리 → 04 단서 추출
-  → 05 사실/추측 분류 → 06 평가
+01 게시판 점검 → 02 수집 → 03 정제·마스킹·문장·절 분리 → 04 단서 추출
+  → 05 사실/추측 분류 → 06 평가(test 1회 + dev 절제 실험 + 외부 데이터 검증)
 ```
 
-`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(지금은 01~03까지 있음). `02b_`, `03b_`처럼 글자가 붙은 것은 그 단계의 보조 도구다.
+`src/` 안의 실행 스크립트는 이 순서대로 번호가 붙어 있다(01~06). `02b_`·`03b_`·`03c_`처럼 글자가 붙은 것은 그 단계의 보조 도구다.
+전체를 한 번에 돌리려면 `python run_all.py`(이미 모은 데이터로 03~06만 실행, 수집은 따로)를 쓴다.
 각 단계가 끝나면 `outputs/logs/pipeline_counts.csv`에 "몇 개가 들어와서 몇 개가 나갔는지"를 기록한다.
 테이블과 칼럼 정의는 [데이터 사전](docs/data_dictionary.md)을 본다.
 
@@ -41,6 +42,7 @@
 ```
 epp_project/
 ├─ README.md                  프로젝트 소개·실행 방법
+├─ run_all.py                 03~06을 한 번에 실행(제출용 재현 확인)
 ├─ requirements.txt
 ├─ CLAUDE.md                  Claude Code 작업 지침과 현재 상태
 ├─ .gitignore / .gitattributes / .gitmessage
@@ -49,27 +51,35 @@ epp_project/
 │  ├─ 01_check_subreddits.py  게시판 상태 점검
 │  ├─ 02_collect.py           수집
 │  ├─ 02b_make_reading_sample.py  파일럿 읽기 샘플(파일럿 전용)
+│  ├─ 02c_make_snapshot.py    제출용 스냅샷(작성자 정보 삭제)
 │  ├─ 03_clean.py             정제 → 문장 → 절
 │  ├─ 03b_make_label_sheet.py 정답 세트 배정과 라벨링 시트
 │  ├─ 03c_export_labels.py    라벨링 시트 → 원문 없는 정답 파일
+│  ├─ 04_extract.py           단서 추출(정규식)
+│  ├─ 05_classify.py          절 분류 + dev 반복 평가(`--eval-dev`)
+│  ├─ 06_evaluate.py          test 1회 평가(기본) / dev 절제 실험(`--ablation`) / 외부 데이터 검증(`--thinking-trap`)
 │  └─ lib/                    공통 모듈(직접 실행하지 않음)
 │     ├─ arctic_api.py        Arctic Shift API 호출
 │     ├─ pipeline_log.py      단계별 행 수 기록
-│     ├─ text_preview.py      점검·수집용 미리보기 정규식
+│     ├─ text_preview.py      점검·수집용 미리보기 정규식, 기준선(HEDGE)
 │     ├─ clean_text.py        본문 정제·마스킹
-│     └─ segment.py           문장 분리·절 분리
+│     ├─ segment.py           문장 분리·절 분리
+│     ├─ privacy.py           스냅샷 필드·봇 판정
+│     └─ metrics.py           accuracy·precision/recall/F1·혼동 행렬 그림
 │
 ├─ outputs/                   코드가 만든 결과 — 손으로 고치지 않음
-│  ├─ logs/                   행 수 기록, 수집 요청 내역(manifest), 수집 요약
+│  ├─ logs/                   행 수 기록, 수집 요약, dev·test 지표, 절제 실험, 외부 검증
+│  ├─ figures/                혼동 행렬 등 그림(matplotlib)
 │  └─ checks/                 게시판 점검 결과
 │
 ├─ docs/                      사람이 쓰는 문서
 │  ├─ decisions.md            결정 기록(맨 위에 현재 유효한 결정 요약)
 │  ├─ labeling_guide.md       라벨 정의·판단 규칙·시트 쓰는 법
 │  ├─ data_dictionary.md      테이블·칼럼 정의
+│  ├─ eval_plan.md            평가 지표·목표치(선커밋, `eval-plan-locked` 태그)
 │  ├─ collection_protocol.md  수집 절차
 │  ├─ notes/                  작업 기록(정규식 개선 로그, 파일럿 읽기 메모)
-│  └─ report/                 보고서 초안
+│  └─ report/                 발표 자료 준비(계획·초안)
 │
 ├─ annotations/               정답 세트 배정과 라벨(원문 없이 ID·라벨만) — 커밋함
 │
@@ -77,7 +87,8 @@ epp_project/
    ├─ raw/                    API 응답 그대로. 수정 금지
    ├─ interim/                정제 중간 결과
    ├─ processed/              문장·단서·분류 테이블
-   └─ snapshot/               제출용 데이터(작성자 정보 제거)
+   ├─ snapshot/               제출용 데이터(작성자 정보 제거)
+   └─ external/               외부 검증용 공개 데이터 캐시(Thinking Trap)
 ```
 
 ## 실행 환경 준비 (Windows)
@@ -100,14 +111,22 @@ pip install -r requirements.txt
 python src/01_check_subreddits.py                                  # 게시판 상태 점검(원문 저장 안 함)
 python src/02_collect.py --run-id pilot-YYYYMMDD --target 150       # 파일럿 수집
 python src/02b_make_reading_sample.py                              # 파일럿 읽기 샘플(로컬 전용 출력)
+python src/02_collect.py --run-id main-YYYYMMDD --target 900        # 본 수집
+python src/02c_make_snapshot.py                                    # 제출용 스냅샷(작성자 정보 삭제)
 python src/03_clean.py --run-ids pilot-YYYYMMDD main-YYYYMMDD     # 정제 → 문장 → 절
 python src/03b_make_label_sheet.py --split dev --annotator A       # 라벨링 시트(로컬 전용)
 python src/03c_export_labels.py --split dev --annotator A         # 라벨 → annotations/
-python src/02_collect.py --run-id main-YYYYMMDD --target 900        # 본 수집
+python src/04_extract.py                                           # 단서 추출
+python src/05_classify.py                                          # 절 분류(--eval-dev로 dev 반복 평가)
+python src/06_evaluate.py                                          # test 1회 평가
+python src/06_evaluate.py --ablation                                # dev 절제 실험
+python src/06_evaluate.py --thinking-trap                           # 외부 데이터 검증
 ```
 
 - `--run-id`는 `pilot-` 또는 `main-`으로 시작해야 하고, 같은 run_id로 다시 실행하면 거부한다(raw 덮어쓰기 방지).
 - Arctic Shift 서버가 바쁘면 422("Timeout. Maybe slow down a bit")가 나는데, 자동으로 다시 시도한다.
+- 수집을 새로 하지 않고 이미 있는 데이터(또는 제출용 스냅샷)로 03~06을 한 번에 돌리려면 `python run_all.py`
+  (`--source snapshot`으로 스냅샷 사용, `--run-ids`로 run_id 지정)를 쓴다.
 
 ## 커밋 규칙
 
@@ -166,19 +185,20 @@ felt만 허용하던 동사 자리에 was, is를 추가했다.
 |---|---|---|
 | 0 | GitHub 저장소와 구조 논의 | ✅ 완료 |
 | 1 | 설계: 폴더 구조, README, 데이터 사전, 로그 형식 | ✅ 완료 |
-| 2 | 파일럿: 게시판 점검 → 200개 수집 → 직접 읽기 ([절차](docs/collection_protocol.md)) | ⏳ 진행 중 |
-| 3 | 라벨링 가이드, 정답 세트(dev 200 / test 100) | |
-| 4 | 본 수집(학습 문장 1,000개 이상), 정제·마스킹 | |
-| 5 | 정규식 추출기 개선(dev 세트만 사용) | |
-| 6 | test 세트로 한 번만 평가 | |
-| 7 | 보고서 | |
+| 2 | 파일럿: 게시판 점검 → 수집 → 직접 읽기 ([절차](docs/collection_protocol.md)) | ✅ 완료 |
+| 3 | 라벨링 가이드, 정답 세트(dev 172절 / test 161절) | ✅ 완료 |
+| 4 | 본 수집(문장 5,418개, 절 8,210개), 정제·마스킹 | ✅ 완료 |
+| 5 | 정규식 추출기 개선(dev 세트만 사용) | ✅ 완료 |
+| 6 | test 세트로 한 번만 평가 + 외부 데이터(Thinking Trap) 검증 | ✅ 완료 |
+| 7 | 발표 자료 | ⏳ 진행 중 |
 
 ## 평가 원칙
 
-- 정규식은 **dev 세트로만** 고치고, test 세트로는 마지막에 한 번만 평가한다.
-- 평가 지표와 목표치는 추출기 개선을 시작하기 전에 `docs/eval_plan.md`에 적어 둔다.
+- 정규식은 **dev 세트로만** 고치고, test 세트로는 마지막에 한 번만 평가한다(`06_evaluate.py`).
+- 평가 지표와 목표치는 추출기 개선을 시작하기 전에 `docs/eval_plan.md`에 적어 뒀다(`eval-plan-locked` 태그).
 - 정답은 사람이 단 라벨로만 정한다. 게시판 이름은 정답으로 쓰지 않는다.
-- 두 사람이 test 세트를 따로 라벨링해 일치도(Cohen's kappa)를 잰다.
+- 두 번째 사람 라벨러를 구하지 못해 A–B 일치도(Cohen's kappa)는 재지 않았다. 대신 공개 데이터(Thinking Trap)로
+  외부 타당도만 확인했다 — "라벨러가 한 명"이라는 한계가 있다(D-145, D-147).
 
 ## 데이터와 윤리
 
@@ -194,4 +214,7 @@ felt만 허용하던 동사 자리에 was, is를 추가했다.
 - Psychology Tools, "Thought Records in CBT: 10 Things Therapists Need To Know". https://www.psychologytools.com/articles/thought-records-in-cbt-10-things-therapists-need-to-know (2차 출처, Padesky의 7칸 사고 기록 소개)
 - Beck, Padesky의 원출처(사고 기록/인지 재구성)는 아직 직접 확인하지 못했다 — 다음 단계에서 확인 예정.
 - Arctic Shift 프로젝트: https://github.com/ArthurHeitmann/arctic_shift
+- Sharma, A., Lin, I. W., Miner, A. S., Atkins, D. C., & Althoff, T. (2023). *Cognitive Reframing of Negative
+  Thoughts through Human-Language Model Interaction*. ACL 2023. 데이터: https://github.com/behavioral-data/Cognitive-Reframing
+  (CC BY-NC-ND 4.0 — 외부 타당도 검증에만 쓰고 재배포하지 않음, D-145·D-150)
 - (이전 주제였던 Willcox Feeling Wheel·Nummenmaa 신체 지도 문헌은 더 이상 쓰지 않는다. 기록은 [결정 기록](docs/decisions.md) D-014 참고.)
