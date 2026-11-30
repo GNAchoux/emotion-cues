@@ -54,3 +54,15 @@ n/a,2026-11-30T02:16:55+09:00,4_extract_cues,04_extract.py,8210,1125,,단서 있
 n/a,2026-11-30T02:16:55+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
 n/a,2026-11-30T02:17:19+09:00,4_extract_cues,04_extract.py,8210,1123,,단서 있는 절 786/8210(질문 표시 제외),,41d8ed9
 n/a,2026-11-30T02:17:20+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,41d8ed9
+n/a,2026-11-30T11:26:21+09:00,4_extract_cues,04_extract.py,8210,1123,,단서 있는 절 786/8210(질문 표시 제외),,4a25145
+n/a,2026-11-30T11:26:35+09:00,6_thinking_trap_validation,06_evaluate.py,81,23,58,,,4a25145
+pilot-20261125+main-20261129,2026-11-30T11:29:45+09:00,3_load_dedup,03_clean.py,680,680,0,dup 0,min_chars=200; min_words=3,4a25145
+pilot-20261125+main-20261129,2026-11-30T11:29:45+09:00,3_filter_posts,03_clean.py,680,309,371,nontext 351; bot 0; nsfw 0; short 18; dup_text 2 (TL;DR·EDIT 문단 16개 삭제),min_chars=200; min_words=3,4a25145
+pilot-20261125+main-20261129,2026-11-30T11:29:45+09:00,3_split_sentences,03_clean.py,309,5418,,"버린 조각: 짧음 140, 비영어 0",min_chars=200; min_words=3,4a25145
+pilot-20261125+main-20261129,2026-11-30T11:29:46+09:00,3_split_clauses,03_clean.py,5418,8210,,,min_chars=200; min_words=3,4a25145
+n/a,2026-11-30T11:29:47+09:00,4_extract_cues,04_extract.py,8210,1123,,단서 있는 절 786/8210(질문 표시 제외),,4a25145
+n/a,2026-11-30T11:29:47+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,4a25145
+n/a,2026-11-30T11:29:48+09:00,6_thinking_trap_validation,06_evaluate.py,81,23,58,,,4a25145
+n/a,2026-11-30T11:38:29+09:00,4_extract_cues,04_extract.py,8210,1123,,단서 있는 절 786/8210(질문 표시 제외),,4a25145
+n/a,2026-11-30T11:38:29+09:00,5_classify_clauses,05_classify.py,8210,8210,0,,,4a25145
+n/a,2026-11-30T11:38:36+09:00,6_evaluate_test,06_evaluate.py,161,161,0,,,4a25145
