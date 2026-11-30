@@ -1,0 +1,50 @@
+# 시연 출력 — 지어낸 문장으로 분류기(04_extract + 05_classify) 실행 결과
+# 칼럼: [문장.절] 레이블 / target / 판단 규칙 / 걸린 pattern_id / 기준선 레이블
+
+== 슬라이드 9 시연 입력
+입력: I texted her twice and she didn't answer. She must hate me now. I feel so stupid.
+  [0.0] "I texted her twice"
+        레이블=FACT  target=-  규칙=RULE_DEFAULT_FACT  기준선=FACT
+        패턴=(없음)
+  [0.1] "and she didn't answer."
+        레이블=FACT  target=-  규칙=RULE_I_INHERIT_PREV  기준선=FACT
+        패턴=(없음)
+  [1.0] "She must hate me now."
+        레이블=SPECULATION  target=MIND  규칙=RULE_SPECULATION_CUE  기준선=SPECULATION
+        패턴=SPEC_MIND_03(SPEC_MIND: 'She must hate')
+  [2.0] "I feel so stupid."
+        레이블=FACT  target=-  규칙=RULE_DEFAULT_FACT  기준선=FACT
+        패턴=(없음)
+
+== 슬라이드 10 ① 잡은 예
+입력: She never texts back first.
+  [0.0] "She never texts back first."
+        레이블=SPECULATION  target=GENERAL  규칙=RULE_SPECULATION_CUE  기준선=FACT
+        패턴=SPEC_GENERAL_02(SPEC_GENERAL: 'She never')
+
+== 슬라이드 10 ① 놓친 예(처음엔)
+입력: My roommate never texts back first.
+  [0.0] "My roommate never texts back first."
+        레이블=SPECULATION  target=GENERAL  규칙=RULE_SPECULATION_CUE  기준선=FACT
+        패턴=SPEC_GENERAL_02(SPEC_GENERAL: 'My roommate never')
+
+== 슬라이드 10 ② 잡은 예
+입력: That's such a red flag.
+  [0.0] "That's such a red flag."
+        레이블=SPECULATION  target=LABEL  규칙=RULE_SPECULATION_CUE  기준선=FACT
+        패턴=SPEC_LABEL_02(SPEC_LABEL: 'red flag')
+
+== 슬라이드 10 ② 놓친 예
+입력: She's acting shady about it.
+  [0.0] "She's acting shady about it."
+        레이블=FACT  target=-  규칙=RULE_DEFAULT_FACT  기준선=FACT
+        패턴=(없음)
+
+== 슬라이드 10 ③ 긴 문장
+입력: I called him twice, which he probably ignored on purpose because he's still mad.
+  [0.0] "I called him twice, which he probably ignored on purpose"
+        레이블=FACT  target=-  규칙=RULE_DEFAULT_FACT  기준선=SPECULATION
+        패턴=(없음)
+  [0.1] "because he's still mad."
+        레이블=FACT  target=-  규칙=RULE_DEFAULT_FACT  기준선=FACT
+        패턴=(없음)

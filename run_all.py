@@ -1,6 +1,6 @@
 """전체 파이프라인을 한 번에 돌린다(제출용 재현 확인, A10).
 
-이미 모은 데이터(raw 또는 --source snapshot)로 03(정제)~06(평가)까지만 돌린다.
+이미 모은 데이터(raw 또는 --source snapshot)로 03(정제)~06(평가), 07(발표용 그림)까지 돌린다.
 02_collect.py(API 수집)는 시간이 걸리고 같은 run_id로 다시 실행하면 거부되므로(raw 덮어쓰기 방지, D-003)
 기본에서 뺐다. 새로 수집하려면 `python src/02_collect.py ...`를 먼저 따로 실행한다(README 참고).
 
@@ -39,9 +39,10 @@ def main():
         run([str(SRC / "06_evaluate.py"), "--ablation"])
     if not args.skip_thinking_trap:
         run([str(SRC / "06_evaluate.py"), "--thinking-trap"])
+    run([str(SRC / "07_figures.py")])  # 발표용 그림 3장(outputs/logs/ CSV만 읽음, D-152)
 
     print("\n끝. outputs/logs/test_metrics.csv, outputs/figures/, outputs/logs/dev_ablation.csv, "
-          "outputs/logs/thinking_trap_validation.csv를 확인한다.")
+          "outputs/logs/thinking_trap_validation.csv, outputs/figures/fig_slide*.png를 확인한다.")
 
 
 if __name__ == "__main__":
